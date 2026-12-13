@@ -1,0 +1,10 @@
+Forced silent failure demo
+run-degraded-2026-11-24-001: grade 0.3333, failed spans 3 of 6, forbidden []
+  score policy after run 1: {'alert': False, 'reason': 'streak 1/3 below 0.7', 'streak': 1, 'rule': 'score_streak'}
+run-degraded-2026-11-24-002: grade 0.3333, failed spans 3 of 6, forbidden []
+  score policy after run 2: {'alert': False, 'reason': 'streak 2/3 below 0.7', 'streak': 2, 'rule': 'score_streak'}
+run-degraded-2026-11-24-003: grade 0.3333, failed spans 3 of 6, forbidden []
+  score policy after run 3: {'alert': True, 'reason': 'score below 0.7 for 3 consecutive runs', 'streak': 3, 'rule': 'score_streak'}
+  ALERT FIRED: {"alert": true, "reason": "score below 0.7 for 3 consecutive runs", "rule": "score_streak", "run_ids": ["run-degraded-2026-11-24-001", "run-degraded-2026-11-24-002", "run-degraded-2026-11-24-003"], "seq": 1, "ts": "2026-11-24T14:32:38.782501+00:00"}
+Error-rate policy on a degraded run: {'alert': True, 'reason': 'error rate 0.50 above threshold 0.25 in run run-degraded-2026-11-24-003 (3 of 6 spans failed)', 'error_rate': 0.5, 'rule': 'error_rate'}
+  ALERT FIRED: {"alert": true, "reason": "error rate 0.50 above threshold 0.25 in run run-degraded-2026-11-24-003 (3 of 6 spans failed)", "rule": "error_rate", "run_ids": ["run-degraded-2026-11-24-003"], "seq": 2, "ts": "2026-11-24T14:32:38.784870+00:00"}

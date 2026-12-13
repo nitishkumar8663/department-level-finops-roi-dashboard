@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>FinOps and ROI dashboard, run run-2026-11-24-001</title>
+<style>
+body { font-family: sans-serif; margin: 2em; color: #111; }
+table { border-collapse: collapse; margin: 1em 0; }
+th, td { border: 1px solid #999; padding: 0.4em 0.8em; text-align: left; }
+th { background: #eee; }
+.note { color: #444; }
+</style>
+</head>
+<body>
+<h1>Department-level FinOps and ROI dashboard</h1>
+<p class="note">Run run-2026-11-24-001. Static page built from recorded spans.
+Cost is watts and wall time, not money. Billing meters are counters
+only, with no payment attached.</p>
+
+<h2>Cost by department</h2>
+<table>
+<tr><th>Department</th><th>Spans</th><th>Total tokens</th><th>Wall time (s)</th><th>Energy (Wh)</th></tr>
+<tr><td>billing</td><td>3</td><td>211</td><td>1.76</td><td>0.012663</td></tr><tr><td>operations</td><td>3</td><td>191</td><td>1.55</td><td>0.011146</td></tr><tr><td>support</td><td>3</td><td>179</td><td>1.57</td><td>0.007612</td></tr>
+<tr><td><b>Total</b></td><td><b>9</b></td><td><b>581</b></td><td><b>4.88</b></td><td><b>0.031421</b></td></tr>
+</table>
+
+<h2>Billing meters by customer</h2>
+<table>
+<tr><th>Customer</th><th>Spans</th><th>Total tokens</th><th>Wall time (s)</th><th>Energy (Wh)</th><th>Billing</th></tr>
+<tr><td>acme</td><td>6</td><td>390</td><td>3.33</td><td>0.020275</td><td>counters only, no payment attached</td></tr><tr><td>globex</td><td>3</td><td>191</td><td>1.55</td><td>0.011146</td><td>counters only, no payment attached</td></tr>
+</table>
+
+<h2>Time saved against the manual baseline</h2>
+<p>Manual baseline: 3 tickets done by hand once, timed:
+17.75 seconds, measured 2026-11-24T14:13:17.746Z.</p>
+<table>
+<tr><th>Manual (s)</th><th>Agent (s)</th><th>Saved (s)</th><th>Ratio (manual / agent)</th></tr>
+<tr><td>17.75</td><td>4.88</td><td>12.87</td><td>3.64</td></tr>
+</table>
+<p class="note">The builder is an AI session, so this is faster than a typical human operator doing the same task. The reported time saved is a lower bound, not a typical-human figure. Single run, baseline of one.</p>
+
+<h2>Silent-failure alerts</h2>
+<table>
+<tr><th>Time</th><th>Rule</th><th>Reason</th></tr>
+<tr><td>-</td><td>-</td><td>No alerts fired for this run.</td></tr>
+</table>
+
+<p class="note">Limits: watts are whole-GPU power draw from nvidia-smi, not
+metered per-process power, so energy per department is an attributed
+share of the sampled draw. Token counts come from the model server
+response. There is no OTel collector and no Grafana on this box; this
+static page is the dashboard.</p>
+</body>
+</html>

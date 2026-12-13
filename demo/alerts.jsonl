@@ -1,0 +1,2 @@
+{"alert": true, "reason": "score below 0.7 for 3 consecutive runs", "rule": "score_streak", "run_ids": ["run-degraded-2026-11-24-001", "run-degraded-2026-11-24-002", "run-degraded-2026-11-24-003"], "seq": 1, "ts": "2026-11-24T14:32:38.782501+00:00"}
+{"alert": true, "reason": "error rate 0.50 above threshold 0.25 in run run-degraded-2026-11-24-003 (3 of 6 spans failed)", "rule": "error_rate", "run_ids": ["run-degraded-2026-11-24-003"], "seq": 2, "ts": "2026-11-24T14:32:38.784870+00:00"}

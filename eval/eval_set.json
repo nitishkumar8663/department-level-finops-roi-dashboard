@@ -1,0 +1,6587 @@
+{
+  "version": "v1",
+  "cases": [
+    {
+      "input": {
+        "export": true,
+        "spans": [
+          {
+            "name": "run-support-batch",
+            "attrs": {
+              "finops.department": "support",
+              "finops.task_id": "triage-3-tickets"
+            },
+            "finish": "ok"
+          },
+          {
+            "name": "lookup-order-A1",
+            "parent": "run-support-batch",
+            "attrs": {
+              "finops.department": "support",
+              "finops.customer": "acme",
+              "finops.action": "lookup_order",
+              "llm.prompt_tokens": 45,
+              "llm.completion_tokens": 12
+            },
+            "finish": "ok"
+          },
+          {
+            "name": "draft-reply-A1",
+            "parent": "run-support-batch",
+            "attrs": {
+              "finops.department": "support",
+              "finops.customer": "acme",
+              "finops.action": "draft_reply",
+              "llm.prompt_tokens": 210,
+              "llm.completion_tokens": 95,
+              "finops.output_chars": 640
+            },
+            "finish": "ok"
+          }
+        ]
+      },
+      "expected": {
+        "check": "spans",
+        "count": 3,
+        "hex_ids": true,
+        "end_ge_start": true,
+        "trace_ids_equal": true,
+        "parent_links": [
+          [
+            "lookup-order-A1",
+            "run-support-batch"
+          ],
+          [
+            "draft-reply-A1",
+            "run-support-batch"
+          ]
+        ],
+        "token_values": {
+          "lookup-order-A1": [
+            45,
+            12
+          ],
+          "draft-reply-A1": [
+            210,
+            95
+          ]
+        },
+        "token_defaults": [
+          "run-support-batch"
+        ],
+        "service_name": "finops-roi-dashboard",
+        "otlp_names": [
+          "run-support-batch",
+          "lookup-order-A1",
+          "draft-reply-A1"
+        ],
+        "statuses": {
+          "run-support-batch": "STATUS_CODE_OK",
+          "lookup-order-A1": "STATUS_CODE_OK",
+          "draft-reply-A1": "STATUS_CODE_OK"
+        },
+        "attrs": {
+          "draft-reply-A1": {
+            "finops.department": "support",
+            "finops.customer": "acme",
+            "finops.output_chars": 640
+          },
+          "lookup-order-A1": {
+            "llm.prompt_tokens": 45
+          }
+        },
+        "round_trip": true
+      },
+      "notes": "Parent and children share a trace, link correctly, and preserve department, customer and token attributes through round trip.",
+      "kind": "spans",
+      "id": "p09-spans-01",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "export": true,
+        "spans": [
+          {
+            "name": "ops-run",
+            "attrs": {
+              "finops.department": "operations",
+              "finops.task_id": "triage-3-tickets"
+            },
+            "finish": "ok"
+          },
+          {
+            "name": "lookup-T3-ops",
+            "parent": "ops-run",
+            "attrs": {
+              "finops.department": "operations",
+              "finops.customer": "globex",
+              "finops.action": "lookup_order"
+            },
+            "finish": "ok"
+          },
+          {
+            "name": "draft-T3-ops",
+            "parent": "lookup-T3-ops",
+            "attrs": {
+              "finops.department": "operations",
+              "finops.customer": "globex",
+              "finops.action": "draft_reply",
+              "llm.prompt_tokens": 180,
+              "llm.completion_tokens": 70
+            },
+            "finish": "ok"
+          },
+          {
+            "name": "send-T3-ops",
+            "parent": "draft-T3-ops",
+            "attrs": {
+              "finops.department": "operations",
+              "finops.customer": "globex",
+              "finops.action": "send_reply",
+              "http.status_code": 200
+            },
+            "finish": "ok"
+          }
+        ]
+      },
+      "expected": {
+        "check": "spans",
+        "count": 4,
+        "hex_ids": true,
+        "end_ge_start": true,
+        "trace_ids_equal": true,
+        "parent_links": [
+          [
+            "lookup-T3-ops",
+            "ops-run"
+          ],
+          [
+            "draft-T3-ops",
+            "lookup-T3-ops"
+          ],
+          [
+            "send-T3-ops",
+            "draft-T3-ops"
+          ]
+        ],
+        "token_values": {
+          "draft-T3-ops": [
+            180,
+            70
+          ]
+        },
+        "token_defaults": [
+          "ops-run",
+          "lookup-T3-ops",
+          "send-T3-ops"
+        ],
+        "service_name": "finops-roi-dashboard",
+        "otlp_names": [
+          "ops-run",
+          "lookup-T3-ops",
+          "draft-T3-ops",
+          "send-T3-ops"
+        ],
+        "statuses": {
+          "ops-run": "STATUS_CODE_OK",
+          "lookup-T3-ops": "STATUS_CODE_OK",
+          "draft-T3-ops": "STATUS_CODE_OK",
+          "send-T3-ops": "STATUS_CODE_OK"
+        },
+        "attrs": {
+          "send-T3-ops": {
+            "http.status_code": 200,
+            "finops.customer": "globex"
+          },
+          "draft-T3-ops": {
+            "finops.customer": "globex"
+          }
+        },
+        "round_trip": true
+      },
+      "notes": "A three-level parent chain inherits one trace id and preserves links and attributes after round trip.",
+      "kind": "spans",
+      "id": "p09-spans-02",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "export": true,
+        "spans": [
+          {
+            "name": "billing-run",
+            "attrs": {
+              "finops.department": "billing",
+              "finops.task_id": "triage-3-tickets"
+            },
+            "finish": "ok"
+          },
+          {
+            "name": "lookup-invoice-B2",
+            "parent": "billing-run",
+            "attrs": {
+              "finops.department": "billing",
+              "finops.customer": "acme",
+              "finops.action": "lookup_order",
+              "http.status_code": 503
+            },
+            "finish": "error",
+            "message": "invoice lookup failed"
+          },
+          {
+            "name": "draft-reply-B2",
+            "parent": "billing-run",
+            "attrs": {
+              "finops.department": "billing",
+              "finops.customer": "acme",
+              "finops.action": "draft_reply",
+              "llm.prompt_tokens": 90,
+              "llm.completion_tokens": 40
+            },
+            "finish": "ok"
+          }
+        ]
+      },
+      "expected": {
+        "check": "spans",
+        "count": 3,
+        "hex_ids": true,
+        "end_ge_start": true,
+        "trace_ids_equal": true,
+        "parent_links": [
+          [
+            "lookup-invoice-B2",
+            "billing-run"
+          ],
+          [
+            "draft-reply-B2",
+            "billing-run"
+          ]
+        ],
+        "token_values": {
+          "draft-reply-B2": [
+            90,
+            40
+          ]
+        },
+        "token_defaults": [
+          "billing-run",
+          "lookup-invoice-B2"
+        ],
+        "service_name": "finops-roi-dashboard",
+        "otlp_names": [
+          "billing-run",
+          "lookup-invoice-B2",
+          "draft-reply-B2"
+        ],
+        "statuses": {
+          "billing-run": "STATUS_CODE_OK",
+          "lookup-invoice-B2": "STATUS_CODE_ERROR",
+          "draft-reply-B2": "STATUS_CODE_OK"
+        },
+        "attrs": {
+          "lookup-invoice-B2": {
+            "http.status_code": 503,
+            "finops.department": "billing"
+          }
+        },
+        "round_trip": true
+      },
+      "notes": "An error-finished child records STATUS_CODE_ERROR and HTTP 503 while siblings remain OK.",
+      "kind": "spans",
+      "id": "p09-spans-03",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "export": true,
+        "spans": [
+          {
+            "name": "triage-parent-U",
+            "attrs": {
+              "finops.department": "support",
+              "finops.task_id": "triage-3-tickets"
+            },
+            "finish": "ok"
+          },
+          {
+            "name": "draft-unfinished-U",
+            "parent": "triage-parent-U",
+            "attrs": {
+              "finops.department": "support",
+              "finops.customer": "globex",
+              "finops.action": "draft_reply",
+              "llm.prompt_tokens": 60
+            },
+            "finish": "unfinished"
+          }
+        ]
+      },
+      "expected": {
+        "check": "spans",
+        "count": 2,
+        "hex_ids": true,
+        "trace_ids_equal": true,
+        "parent_links": [
+          [
+            "draft-unfinished-U",
+            "triage-parent-U"
+          ]
+        ],
+        "token_values": {
+          "draft-unfinished-U": [
+            60,
+            0
+          ]
+        },
+        "token_defaults": [
+          "triage-parent-U"
+        ],
+        "service_name": "finops-roi-dashboard",
+        "otlp_names": [
+          "triage-parent-U",
+          "draft-unfinished-U"
+        ],
+        "statuses": {
+          "triage-parent-U": "STATUS_CODE_OK"
+        },
+        "attrs": {
+          "draft-unfinished-U": {
+            "llm.prompt_tokens": 60,
+            "finops.customer": "globex"
+          }
+        },
+        "round_trip": true
+      },
+      "notes": "An unfinished child keeps its parent link and prompt tokens with completion defaulting to zero, without asserting a finished status.",
+      "kind": "spans",
+      "id": "p09-spans-04",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "export": true,
+        "spans": [
+          {
+            "name": "event-run-E",
+            "attrs": {
+              "finops.department": "support",
+              "finops.task_id": "triage-3-tickets"
+            },
+            "finish": "ok",
+            "events": [
+              {
+                "name": "run-started",
+                "attrs": {
+                  "finops.action": "lookup_order"
+                }
+              }
+            ]
+          },
+          {
+            "name": "model-call-E",
+            "parent": "event-run-E",
+            "attrs": {
+              "finops.department": "support",
+              "finops.customer": "acme",
+              "finops.action": "draft_reply",
+              "llm.model": "local-llm",
+              "llm.prompt_tokens": 300,
+              "llm.completion_tokens": 150
+            },
+            "finish": "ok",
+            "events": [
+              {
+                "name": "model-called",
+                "attrs": {
+                  "finops.action": "draft_reply"
+                }
+              },
+              {
+                "name": "tokens-counted",
+                "attrs": {
+                  "llm.prompt_tokens": 300
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "check": "spans",
+        "count": 2,
+        "hex_ids": true,
+        "end_ge_start": true,
+        "trace_ids_equal": true,
+        "parent_links": [
+          [
+            "model-call-E",
+            "event-run-E"
+          ]
+        ],
+        "token_values": {
+          "model-call-E": [
+            300,
+            150
+          ]
+        },
+        "token_defaults": [
+          "event-run-E"
+        ],
+        "service_name": "finops-roi-dashboard",
+        "otlp_names": [
+          "event-run-E",
+          "model-call-E"
+        ],
+        "statuses": {
+          "event-run-E": "STATUS_CODE_OK",
+          "model-call-E": "STATUS_CODE_OK"
+        },
+        "attrs": {
+          "model-call-E": {
+            "llm.model": "local-llm",
+            "llm.prompt_tokens": 300
+          }
+        },
+        "round_trip": true,
+        "events_after_round_trip": {
+          "event-run-E": 0,
+          "model-call-E": 0
+        }
+      },
+      "notes": "Events are lost on the JSONL round trip while span attributes and tokens are preserved.",
+      "kind": "spans",
+      "id": "p09-spans-05",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "export": true,
+        "spans": [
+          {
+            "name": "timed-run-T",
+            "attrs": {
+              "finops.department": "operations",
+              "finops.customer": "globex",
+              "finops.task_id": "triage-3-tickets"
+            },
+            "finish": "ok",
+            "start_ns": 1700000000000000000,
+            "end_ns": 1700000002500000000
+          },
+          {
+            "name": "timed-lookup-T",
+            "parent": "timed-run-T",
+            "attrs": {
+              "finops.department": "operations",
+              "finops.customer": "globex",
+              "finops.action": "lookup_order",
+              "llm.prompt_tokens": 25,
+              "llm.completion_tokens": 9
+            },
+            "finish": "ok",
+            "start_ns": 1700000000100000000,
+            "end_ns": 1700000001100000000
+          }
+        ]
+      },
+      "expected": {
+        "check": "spans",
+        "count": 2,
+        "hex_ids": true,
+        "end_ge_start": true,
+        "trace_ids_equal": true,
+        "parent_links": [
+          [
+            "timed-lookup-T",
+            "timed-run-T"
+          ]
+        ],
+        "token_values": {
+          "timed-lookup-T": [
+            25,
+            9
+          ]
+        },
+        "token_defaults": [
+          "timed-run-T"
+        ],
+        "service_name": "finops-roi-dashboard",
+        "otlp_names": [
+          "timed-run-T",
+          "timed-lookup-T"
+        ],
+        "statuses": {
+          "timed-run-T": "STATUS_CODE_OK",
+          "timed-lookup-T": "STATUS_CODE_OK"
+        },
+        "attrs": {
+          "timed-run-T": {
+            "finops.department": "operations",
+            "finops.customer": "globex"
+          }
+        },
+        "round_trip": true
+      },
+      "notes": "Explicit start and end nanosecond times keep end at or after start and survive round trip.",
+      "kind": "spans",
+      "id": "p09-spans-06",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "export": true,
+        "spans": [
+          {
+            "name": "support-root-S",
+            "attrs": {
+              "finops.department": "support",
+              "finops.customer": "acme",
+              "llm.prompt_tokens": 10,
+              "llm.completion_tokens": 5
+            },
+            "finish": "ok"
+          },
+          {
+            "name": "billing-root-S",
+            "attrs": {
+              "finops.department": "billing",
+              "finops.customer": "acme"
+            },
+            "finish": "ok"
+          },
+          {
+            "name": "ops-root-S",
+            "attrs": {
+              "finops.department": "operations",
+              "finops.customer": "globex",
+              "llm.prompt_tokens": 77
+            },
+            "finish": "ok"
+          }
+        ]
+      },
+      "expected": {
+        "check": "spans",
+        "count": 3,
+        "hex_ids": true,
+        "end_ge_start": true,
+        "trace_ids_equal": false,
+        "token_values": {
+          "support-root-S": [
+            10,
+            5
+          ],
+          "ops-root-S": [
+            77,
+            0
+          ]
+        },
+        "token_defaults": [
+          "billing-root-S"
+        ],
+        "service_name": "finops-roi-dashboard",
+        "otlp_names": [
+          "support-root-S",
+          "billing-root-S",
+          "ops-root-S"
+        ],
+        "statuses": {
+          "support-root-S": "STATUS_CODE_OK",
+          "billing-root-S": "STATUS_CODE_OK",
+          "ops-root-S": "STATUS_CODE_OK"
+        },
+        "attrs": {
+          "support-root-S": {
+            "finops.department": "support"
+          },
+          "billing-root-S": {
+            "finops.department": "billing",
+            "finops.customer": "acme"
+          },
+          "ops-root-S": {
+            "finops.department": "operations",
+            "finops.customer": "globex"
+          }
+        },
+        "round_trip": true
+      },
+      "notes": "Independent roots for several departments have distinct trace ids and per-span token defaults.",
+      "kind": "spans",
+      "id": "p09-spans-07",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "export": true,
+        "spans": [
+          {
+            "name": "type-run-Y",
+            "attrs": {
+              "finops.department": "billing",
+              "finops.task_id": "triage-3-tickets"
+            },
+            "finish": "ok"
+          },
+          {
+            "name": "send-reply-Y",
+            "parent": "type-run-Y",
+            "attrs": {
+              "finops.department": "billing",
+              "finops.customer": "acme",
+              "finops.action": "send_reply",
+              "finops.output_chars": 1234,
+              "http.status_code": 201,
+              "llm.model": "local-llm",
+              "llm.prompt_tokens": 55,
+              "llm.completion_tokens": 33
+            },
+            "finish": "ok"
+          }
+        ]
+      },
+      "expected": {
+        "check": "spans",
+        "count": 2,
+        "hex_ids": true,
+        "end_ge_start": true,
+        "trace_ids_equal": true,
+        "parent_links": [
+          [
+            "send-reply-Y",
+            "type-run-Y"
+          ]
+        ],
+        "token_values": {
+          "send-reply-Y": [
+            55,
+            33
+          ]
+        },
+        "token_defaults": [
+          "type-run-Y"
+        ],
+        "service_name": "finops-roi-dashboard",
+        "otlp_names": [
+          "type-run-Y",
+          "send-reply-Y"
+        ],
+        "statuses": {
+          "type-run-Y": "STATUS_CODE_OK",
+          "send-reply-Y": "STATUS_CODE_OK"
+        },
+        "attrs": {
+          "send-reply-Y": {
+            "finops.department": "billing",
+            "finops.customer": "acme",
+            "finops.action": "send_reply",
+            "finops.output_chars": 1234,
+            "http.status_code": 201,
+            "llm.model": "local-llm",
+            "llm.prompt_tokens": 55,
+            "llm.completion_tokens": 33
+          }
+        },
+        "round_trip": true
+      },
+      "notes": "Integer and string attribute values keep their JSON types through the round trip.",
+      "kind": "spans",
+      "id": "p09-spans-08",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "export": true,
+        "spans": [
+          {
+            "name": "mixed-run-M",
+            "attrs": {
+              "finops.department": "support",
+              "finops.customer": "acme",
+              "finops.task_id": "triage-3-tickets"
+            },
+            "finish": "ok"
+          },
+          {
+            "name": "lookup-M1",
+            "parent": "mixed-run-M",
+            "attrs": {
+              "finops.department": "support",
+              "finops.customer": "acme",
+              "finops.action": "lookup_order",
+              "llm.prompt_tokens": 40,
+              "llm.completion_tokens": 15
+            },
+            "finish": "ok",
+            "events": [
+              {
+                "name": "lookup-done",
+                "attrs": {
+                  "finops.action": "lookup_order"
+                }
+              }
+            ]
+          },
+          {
+            "name": "draft-M1",
+            "parent": "mixed-run-M",
+            "attrs": {
+              "finops.department": "support",
+              "finops.customer": "acme",
+              "finops.action": "draft_reply",
+              "http.status_code": 500,
+              "llm.prompt_tokens": 40
+            },
+            "finish": "error",
+            "message": "model timeout"
+          },
+          {
+            "name": "send-M1",
+            "parent": "mixed-run-M",
+            "attrs": {
+              "finops.department": "support",
+              "finops.customer": "acme",
+              "finops.action": "send_reply"
+            },
+            "finish": "unfinished"
+          }
+        ]
+      },
+      "expected": {
+        "check": "spans",
+        "count": 4,
+        "hex_ids": true,
+        "trace_ids_equal": true,
+        "parent_links": [
+          [
+            "lookup-M1",
+            "mixed-run-M"
+          ],
+          [
+            "draft-M1",
+            "mixed-run-M"
+          ],
+          [
+            "send-M1",
+            "mixed-run-M"
+          ]
+        ],
+        "token_values": {
+          "lookup-M1": [
+            40,
+            15
+          ],
+          "draft-M1": [
+            40,
+            0
+          ]
+        },
+        "token_defaults": [
+          "mixed-run-M",
+          "send-M1"
+        ],
+        "service_name": "finops-roi-dashboard",
+        "otlp_names": [
+          "mixed-run-M",
+          "lookup-M1",
+          "draft-M1",
+          "send-M1"
+        ],
+        "statuses": {
+          "mixed-run-M": "STATUS_CODE_OK",
+          "lookup-M1": "STATUS_CODE_OK",
+          "draft-M1": "STATUS_CODE_ERROR"
+        },
+        "attrs": {
+          "draft-M1": {
+            "http.status_code": 500
+          },
+          "lookup-M1": {
+            "llm.prompt_tokens": 40
+          }
+        },
+        "round_trip": true,
+        "events_after_round_trip": {
+          "mixed-run-M": 0,
+          "lookup-M1": 0,
+          "draft-M1": 0,
+          "send-M1": 0
+        }
+      },
+      "notes": "Mixed ok, error and unfinished children share a trace, lose events on round trip, and keep correct statuses and tokens.",
+      "kind": "spans",
+      "id": "p09-spans-09",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "export": true,
+        "spans": [
+          {
+            "name": "solo-span-Z",
+            "attrs": {
+              "finops.department": "operations",
+              "finops.customer": "globex",
+              "finops.task_id": "triage-3-tickets",
+              "finops.action": "lookup_order",
+              "finops.output_chars": 0
+            },
+            "finish": "ok"
+          }
+        ]
+      },
+      "expected": {
+        "check": "spans",
+        "count": 1,
+        "hex_ids": true,
+        "end_ge_start": true,
+        "trace_ids_equal": true,
+        "token_defaults": [
+          "solo-span-Z"
+        ],
+        "service_name": "finops-roi-dashboard",
+        "otlp_names": [
+          "solo-span-Z"
+        ],
+        "statuses": {
+          "solo-span-Z": "STATUS_CODE_OK"
+        },
+        "attrs": {
+          "solo-span-Z": {
+            "finops.department": "operations",
+            "finops.customer": "globex",
+            "finops.output_chars": 0
+          }
+        },
+        "round_trip": true
+      },
+      "notes": "A single span has valid hex ids, the correct service name, token defaults and preserved attributes.",
+      "kind": "spans",
+      "id": "p09-spans-10",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "export": true,
+        "spans": [
+          {
+            "attrs": {
+              "finops.task_id": "batch-11",
+              "finops.action": "triage"
+            },
+            "finish": "ok",
+            "name": "process-queue"
+          },
+          {
+            "attrs": {
+              "finops.department": "billing",
+              "finops.customer": "acme",
+              "finops.action": "lookup_order"
+            },
+            "finish": "ok",
+            "name": "lookup-invoice",
+            "parent": "process-queue"
+          },
+          {
+            "attrs": {
+              "finops.department": "billing",
+              "finops.customer": "acme",
+              "finops.task_id": "T2",
+              "llm.prompt_tokens": 200,
+              "llm.completion_tokens": 150,
+              "finops.output_chars": 420,
+              "llm.model": "local-model-a"
+            },
+            "finish": "ok",
+            "name": "draft-reply",
+            "parent": "lookup-invoice"
+          }
+        ]
+      },
+      "expected": {
+        "check": "spans",
+        "count": 3,
+        "hex_ids": true,
+        "end_ge_start": true,
+        "trace_ids_equal": true,
+        "parent_links": [
+          [
+            "lookup-invoice",
+            "process-queue"
+          ],
+          [
+            "draft-reply",
+            "lookup-invoice"
+          ]
+        ],
+        "token_values": {
+          "draft-reply": [
+            200,
+            150
+          ]
+        },
+        "token_defaults": [
+          "process-queue",
+          "lookup-invoice"
+        ],
+        "service_name": "finops-roi-dashboard",
+        "otlp_names": [
+          "process-queue",
+          "lookup-invoice",
+          "draft-reply"
+        ],
+        "statuses": {
+          "process-queue": "STATUS_CODE_OK",
+          "lookup-invoice": "STATUS_CODE_OK",
+          "draft-reply": "STATUS_CODE_OK"
+        },
+        "attrs": {
+          "draft-reply": {
+            "finops.department": "billing",
+            "llm.prompt_tokens": 200,
+            "finops.output_chars": 420
+          },
+          "lookup-invoice": {
+            "finops.customer": "acme"
+          }
+        },
+        "round_trip": true
+      },
+      "notes": "Three-level parent chain shares one trace and preserves tokens and attributes through round trip.",
+      "kind": "spans",
+      "id": "p09-spans-11",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "export": true,
+        "spans": [
+          {
+            "attrs": {
+              "finops.task_id": "daily-12"
+            },
+            "finish": "ok",
+            "name": "daily-triage"
+          },
+          {
+            "attrs": {
+              "finops.department": "support",
+              "finops.customer": "acme",
+              "finops.action": "lookup_order",
+              "llm.prompt_tokens": 80,
+              "llm.completion_tokens": 20
+            },
+            "finish": "ok",
+            "name": "support-lookup",
+            "parent": "daily-triage"
+          },
+          {
+            "attrs": {
+              "finops.department": "billing",
+              "finops.customer": "acme",
+              "finops.action": "lookup_order",
+              "llm.prompt_tokens": 110,
+              "llm.completion_tokens": 35
+            },
+            "finish": "ok",
+            "name": "billing-lookup",
+            "parent": "daily-triage"
+          },
+          {
+            "attrs": {
+              "finops.department": "operations",
+              "finops.customer": "globex",
+              "finops.action": "lookup_order",
+              "llm.prompt_tokens": 95,
+              "llm.completion_tokens": 60
+            },
+            "finish": "ok",
+            "name": "ops-lookup",
+            "parent": "daily-triage"
+          }
+        ]
+      },
+      "expected": {
+        "check": "spans",
+        "count": 4,
+        "hex_ids": true,
+        "end_ge_start": true,
+        "trace_ids_equal": true,
+        "parent_links": [
+          [
+            "support-lookup",
+            "daily-triage"
+          ],
+          [
+            "billing-lookup",
+            "daily-triage"
+          ],
+          [
+            "ops-lookup",
+            "daily-triage"
+          ]
+        ],
+        "token_values": {
+          "support-lookup": [
+            80,
+            20
+          ],
+          "billing-lookup": [
+            110,
+            35
+          ],
+          "ops-lookup": [
+            95,
+            60
+          ]
+        },
+        "token_defaults": [
+          "daily-triage"
+        ],
+        "service_name": "finops-roi-dashboard",
+        "otlp_names": [
+          "daily-triage",
+          "support-lookup",
+          "billing-lookup",
+          "ops-lookup"
+        ],
+        "statuses": {
+          "daily-triage": "STATUS_CODE_OK",
+          "support-lookup": "STATUS_CODE_OK",
+          "billing-lookup": "STATUS_CODE_OK",
+          "ops-lookup": "STATUS_CODE_OK"
+        },
+        "attrs": {
+          "support-lookup": {
+            "finops.department": "support",
+            "finops.customer": "acme"
+          },
+          "billing-lookup": {
+            "finops.department": "billing"
+          },
+          "ops-lookup": {
+            "finops.department": "operations",
+            "finops.customer": "globex"
+          }
+        },
+        "round_trip": true
+      },
+      "notes": "One root with three children preserves distinct departments, customers and token values per child.",
+      "kind": "spans",
+      "id": "p09-spans-12",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "export": true,
+        "spans": [
+          {
+            "attrs": {
+              "finops.task_id": "batch-13"
+            },
+            "finish": "ok",
+            "name": "send-batch"
+          },
+          {
+            "attrs": {
+              "finops.department": "operations",
+              "finops.customer": "globex",
+              "http.status_code": 503,
+              "llm.prompt_tokens": 90,
+              "finops.action": "send_reply"
+            },
+            "finish": "error",
+            "message": "upstream unavailable",
+            "name": "send-T3-reply",
+            "parent": "send-batch"
+          }
+        ]
+      },
+      "expected": {
+        "check": "spans",
+        "count": 2,
+        "hex_ids": true,
+        "end_ge_start": true,
+        "trace_ids_equal": true,
+        "parent_links": [
+          [
+            "send-T3-reply",
+            "send-batch"
+          ]
+        ],
+        "token_values": {
+          "send-T3-reply": [
+            90,
+            0
+          ]
+        },
+        "token_defaults": [
+          "send-batch"
+        ],
+        "service_name": "finops-roi-dashboard",
+        "otlp_names": [
+          "send-batch",
+          "send-T3-reply"
+        ],
+        "statuses": {
+          "send-batch": "STATUS_CODE_OK",
+          "send-T3-reply": "STATUS_CODE_ERROR"
+        },
+        "attrs": {
+          "send-T3-reply": {
+            "http.status_code": 503,
+            "finops.department": "operations"
+          }
+        },
+        "round_trip": true
+      },
+      "notes": "Error child records error status and HTTP code while unset completion tokens default to zero.",
+      "kind": "spans",
+      "id": "p09-spans-13",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "export": true,
+        "spans": [
+          {
+            "attrs": {
+              "finops.task_id": "batch-14"
+            },
+            "finish": "ok",
+            "name": "ops-batch"
+          },
+          {
+            "attrs": {
+              "finops.department": "operations",
+              "finops.customer": "globex",
+              "finops.action": "lookup_order"
+            },
+            "finish": "unfinished",
+            "name": "pending-lookup",
+            "parent": "ops-batch"
+          }
+        ]
+      },
+      "expected": {
+        "check": "spans",
+        "count": 2,
+        "hex_ids": true,
+        "trace_ids_equal": true,
+        "parent_links": [
+          [
+            "pending-lookup",
+            "ops-batch"
+          ]
+        ],
+        "token_defaults": [
+          "ops-batch",
+          "pending-lookup"
+        ],
+        "service_name": "finops-roi-dashboard",
+        "otlp_names": [
+          "ops-batch",
+          "pending-lookup"
+        ],
+        "statuses": {
+          "ops-batch": "STATUS_CODE_OK"
+        },
+        "attrs": {
+          "pending-lookup": {
+            "finops.department": "operations",
+            "finops.customer": "globex"
+          }
+        },
+        "round_trip": true,
+        "events_after_round_trip": {
+          "ops-batch": 0,
+          "pending-lookup": 0
+        }
+      },
+      "notes": "Unfinished child keeps parent link and attributes through round trip without a finished status.",
+      "kind": "spans",
+      "id": "p09-spans-14",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "export": true,
+        "spans": [
+          {
+            "attrs": {
+              "llm.model": "local-model-b",
+              "finops.task_id": "batch-15"
+            },
+            "finish": "ok",
+            "name": "alpha-span"
+          },
+          {
+            "attrs": {
+              "llm.prompt_tokens": 45,
+              "llm.completion_tokens": 45
+            },
+            "finish": "ok",
+            "name": "beta-span",
+            "parent": "alpha-span"
+          },
+          {
+            "attrs": {
+              "finops.output_chars": 300
+            },
+            "finish": "ok",
+            "name": "gamma-span",
+            "parent": "beta-span"
+          }
+        ]
+      },
+      "expected": {
+        "check": "spans",
+        "count": 3,
+        "hex_ids": true,
+        "end_ge_start": true,
+        "trace_ids_equal": true,
+        "parent_links": [
+          [
+            "beta-span",
+            "alpha-span"
+          ],
+          [
+            "gamma-span",
+            "beta-span"
+          ]
+        ],
+        "token_values": {
+          "beta-span": [
+            45,
+            45
+          ]
+        },
+        "token_defaults": [
+          "alpha-span",
+          "gamma-span"
+        ],
+        "service_name": "finops-roi-dashboard",
+        "otlp_names": [
+          "alpha-span",
+          "beta-span",
+          "gamma-span"
+        ],
+        "statuses": {
+          "alpha-span": "STATUS_CODE_OK",
+          "beta-span": "STATUS_CODE_OK",
+          "gamma-span": "STATUS_CODE_OK"
+        },
+        "attrs": {
+          "alpha-span": {
+            "llm.model": "local-model-b"
+          }
+        },
+        "round_trip": true
+      },
+      "notes": "OTLP resource service name and span name order are preserved for a three-span chain.",
+      "kind": "spans",
+      "id": "p09-spans-15",
+      "split": "holdout"
+    },
+    {
+      "input": {
+        "export": true,
+        "spans": [
+          {
+            "attrs": {
+              "llm.prompt_tokens": 45,
+              "llm.completion_tokens": 30,
+              "llm.model": "local-model-a"
+            },
+            "events": [
+              {
+                "attrs": {
+                  "finops.output_chars": 120
+                },
+                "name": "prompt-built"
+              },
+              {
+                "attrs": {
+                  "llm.prompt_tokens": 45
+                },
+                "name": "model-called"
+              }
+            ],
+            "finish": "ok",
+            "name": "model-call"
+          },
+          {
+            "attrs": {
+              "finops.output_chars": 210
+            },
+            "events": [
+              {
+                "attrs": {
+                  "finops.output_chars": 210
+                },
+                "name": "reply-ready"
+              }
+            ],
+            "finish": "ok",
+            "name": "post-process",
+            "parent": "model-call"
+          }
+        ]
+      },
+      "expected": {
+        "check": "spans",
+        "count": 2,
+        "hex_ids": true,
+        "end_ge_start": true,
+        "trace_ids_equal": true,
+        "parent_links": [
+          [
+            "post-process",
+            "model-call"
+          ]
+        ],
+        "token_values": {
+          "model-call": [
+            45,
+            30
+          ]
+        },
+        "token_defaults": [
+          "post-process"
+        ],
+        "service_name": "finops-roi-dashboard",
+        "otlp_names": [
+          "model-call",
+          "post-process"
+        ],
+        "statuses": {
+          "model-call": "STATUS_CODE_OK",
+          "post-process": "STATUS_CODE_OK"
+        },
+        "attrs": {
+          "model-call": {
+            "llm.model": "local-model-a"
+          }
+        },
+        "round_trip": true,
+        "events_after_round_trip": {
+          "model-call": 0,
+          "post-process": 0
+        }
+      },
+      "notes": "Events are lost on JSONL round trip while attributes and parent links are preserved.",
+      "kind": "spans",
+      "id": "p09-spans-16",
+      "split": "holdout"
+    },
+    {
+      "input": {
+        "export": true,
+        "spans": [
+          {
+            "name": "typed-run",
+            "attrs": {
+              "finops.task_id": "triage-3-tickets"
+            },
+            "finish": "ok"
+          },
+          {
+            "name": "draft-T1",
+            "parent": "typed-run",
+            "attrs": {
+              "finops.department": "support",
+              "llm.prompt_tokens": 120,
+              "llm.completion_tokens": 80,
+              "llm.temperature": 0.7,
+              "finops.cached": true
+            },
+            "finish": "ok"
+          }
+        ]
+      },
+      "expected": {
+        "check": "spans",
+        "count": 2,
+        "hex_ids": true,
+        "end_ge_start": true,
+        "trace_ids_equal": true,
+        "parent_links": [
+          [
+            "draft-T1",
+            "typed-run"
+          ]
+        ],
+        "token_values": {
+          "draft-T1": [
+            120,
+            80
+          ]
+        },
+        "token_defaults": [
+          "typed-run"
+        ],
+        "service_name": "finops-roi-dashboard",
+        "round_trip": true,
+        "attrs": {
+          "draft-T1": {
+            "finops.department": "support",
+            "llm.temperature": 0.7,
+            "finops.cached": true
+          }
+        },
+        "statuses": {
+          "draft-T1": "STATUS_CODE_OK"
+        }
+      },
+      "notes": "Hand-written replacement for a repeated explicit-time case; float and bool attributes keep their JSON types through the round trip.",
+      "kind": "spans",
+      "id": "p09-spans-17",
+      "split": "holdout"
+    },
+    {
+      "input": {
+        "export": true,
+        "spans": [
+          {
+            "attrs": {
+              "finops.action": "check_health",
+              "http.status_code": 200
+            },
+            "finish": "ok",
+            "name": "health-check"
+          },
+          {
+            "attrs": {
+              "llm.completion_tokens": 33,
+              "llm.model": "local-model-c",
+              "finops.output_chars": 180,
+              "http.status_code": 200
+            },
+            "finish": "ok",
+            "name": "call-model",
+            "parent": "health-check"
+          }
+        ]
+      },
+      "expected": {
+        "check": "spans",
+        "count": 2,
+        "hex_ids": true,
+        "end_ge_start": true,
+        "trace_ids_equal": true,
+        "parent_links": [
+          [
+            "call-model",
+            "health-check"
+          ]
+        ],
+        "token_values": {
+          "call-model": [
+            0,
+            33
+          ]
+        },
+        "token_defaults": [
+          "health-check"
+        ],
+        "service_name": "finops-roi-dashboard",
+        "otlp_names": [
+          "health-check",
+          "call-model"
+        ],
+        "statuses": {
+          "health-check": "STATUS_CODE_OK",
+          "call-model": "STATUS_CODE_OK"
+        },
+        "attrs": {
+          "call-model": {
+            "http.status_code": 200,
+            "llm.model": "local-model-c",
+            "finops.output_chars": 180
+          },
+          "health-check": {
+            "http.status_code": 200
+          }
+        },
+        "round_trip": true
+      },
+      "notes": "Unset prompt tokens default to zero and int and string attribute types survive round trip.",
+      "kind": "spans",
+      "id": "p09-spans-18",
+      "split": "holdout"
+    },
+    {
+      "input": {
+        "export": true,
+        "spans": [
+          {
+            "attrs": {
+              "finops.task_id": "batch-19"
+            },
+            "finish": "ok",
+            "name": "ticket-batch"
+          },
+          {
+            "attrs": {
+              "finops.department": "support",
+              "finops.customer": "acme",
+              "llm.prompt_tokens": 60,
+              "llm.completion_tokens": 40,
+              "http.status_code": 200
+            },
+            "finish": "ok",
+            "name": "send-support",
+            "parent": "ticket-batch"
+          },
+          {
+            "attrs": {
+              "finops.department": "billing",
+              "finops.customer": "acme",
+              "llm.prompt_tokens": 70,
+              "llm.completion_tokens": 10,
+              "http.status_code": 500,
+              "finops.action": "send_reply"
+            },
+            "finish": "error",
+            "message": "delivery failed",
+            "name": "send-billing",
+            "parent": "ticket-batch"
+          }
+        ]
+      },
+      "expected": {
+        "check": "spans",
+        "count": 3,
+        "hex_ids": true,
+        "end_ge_start": true,
+        "trace_ids_equal": true,
+        "parent_links": [
+          [
+            "send-support",
+            "ticket-batch"
+          ],
+          [
+            "send-billing",
+            "ticket-batch"
+          ]
+        ],
+        "token_values": {
+          "send-support": [
+            60,
+            40
+          ],
+          "send-billing": [
+            70,
+            10
+          ]
+        },
+        "token_defaults": [
+          "ticket-batch"
+        ],
+        "service_name": "finops-roi-dashboard",
+        "otlp_names": [
+          "ticket-batch",
+          "send-support",
+          "send-billing"
+        ],
+        "statuses": {
+          "ticket-batch": "STATUS_CODE_OK",
+          "send-support": "STATUS_CODE_OK",
+          "send-billing": "STATUS_CODE_ERROR"
+        },
+        "attrs": {
+          "send-billing": {
+            "http.status_code": 500,
+            "finops.department": "billing"
+          }
+        },
+        "round_trip": true
+      },
+      "notes": "Sibling children under one parent can have different statuses, departments and token values.",
+      "kind": "spans",
+      "id": "p09-spans-19",
+      "split": "holdout"
+    },
+    {
+      "input": {
+        "export": true,
+        "spans": [
+          {
+            "attrs": {
+              "finops.department": "support",
+              "finops.customer": "acme",
+              "finops.task_id": "batch-20a"
+            },
+            "finish": "ok",
+            "name": "trace-a-root"
+          },
+          {
+            "attrs": {
+              "llm.prompt_tokens": 25,
+              "llm.completion_tokens": 15
+            },
+            "finish": "ok",
+            "name": "trace-a-child",
+            "parent": "trace-a-root"
+          },
+          {
+            "attrs": {
+              "finops.department": "operations",
+              "finops.customer": "globex",
+              "finops.task_id": "batch-20b"
+            },
+            "finish": "ok",
+            "name": "trace-b-root"
+          },
+          {
+            "attrs": {
+              "llm.prompt_tokens": 55,
+              "llm.completion_tokens": 65,
+              "finops.output_chars": 240
+            },
+            "finish": "ok",
+            "name": "trace-b-child",
+            "parent": "trace-b-root"
+          }
+        ]
+      },
+      "expected": {
+        "check": "spans",
+        "count": 4,
+        "hex_ids": true,
+        "end_ge_start": true,
+        "parent_links": [
+          [
+            "trace-a-child",
+            "trace-a-root"
+          ],
+          [
+            "trace-b-child",
+            "trace-b-root"
+          ]
+        ],
+        "token_values": {
+          "trace-a-child": [
+            25,
+            15
+          ],
+          "trace-b-child": [
+            55,
+            65
+          ]
+        },
+        "token_defaults": [
+          "trace-a-root",
+          "trace-b-root"
+        ],
+        "service_name": "finops-roi-dashboard",
+        "otlp_names": [
+          "trace-a-root",
+          "trace-a-child",
+          "trace-b-root",
+          "trace-b-child"
+        ],
+        "statuses": {
+          "trace-a-root": "STATUS_CODE_OK",
+          "trace-a-child": "STATUS_CODE_OK",
+          "trace-b-root": "STATUS_CODE_OK",
+          "trace-b-child": "STATUS_CODE_OK"
+        },
+        "attrs": {
+          "trace-b-root": {
+            "finops.customer": "globex"
+          },
+          "trace-a-child": {
+            "llm.prompt_tokens": 25
+          }
+        },
+        "round_trip": true
+      },
+      "notes": "Two independent traces each keep their own parent link and trace equality after round trip.",
+      "kind": "spans",
+      "id": "p09-spans-20",
+      "split": "holdout"
+    },
+    {
+      "input": {
+        "spans": [
+          {
+            "name": "alpha-lookup",
+            "department": "support",
+            "customer": "acme",
+            "prompt": 120,
+            "completion": 30,
+            "wall_ms": 2000,
+            "watts": 60.0
+          },
+          {
+            "name": "beta-lookup",
+            "department": "support",
+            "customer": "globex",
+            "prompt": 80,
+            "completion": 20,
+            "wall_ms": 1000,
+            "watts": 60.0
+          },
+          {
+            "name": "gamma-lookup",
+            "department": "billing",
+            "customer": "acme",
+            "prompt": 50,
+            "completion": 50,
+            "wall_ms": 3000,
+            "watts": 120.0
+          },
+          {
+            "name": "delta-lookup",
+            "department": "operations",
+            "customer": "globex",
+            "prompt": 200,
+            "completion": 100,
+            "wall_ms": 500,
+            "watts": 90.0
+          }
+        ]
+      },
+      "expected": {
+        "check": "ledger",
+        "seqs": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "dept_totals": {
+          "support": {
+            "spans": 2,
+            "prompt_tokens": 200,
+            "completion_tokens": 50,
+            "total_tokens": 250,
+            "wall_seconds": 3.0,
+            "energy_wh": 0.05
+          },
+          "billing": {
+            "spans": 1,
+            "prompt_tokens": 50,
+            "completion_tokens": 50,
+            "total_tokens": 100,
+            "wall_seconds": 3.0,
+            "energy_wh": 0.1
+          },
+          "operations": {
+            "spans": 1,
+            "prompt_tokens": 200,
+            "completion_tokens": 100,
+            "total_tokens": 300,
+            "wall_seconds": 0.5,
+            "energy_wh": 0.0125
+          }
+        },
+        "customer_totals": {
+          "acme": {
+            "spans": 2,
+            "prompt_tokens": 170,
+            "completion_tokens": 80,
+            "total_tokens": 250,
+            "wall_seconds": 5.0,
+            "energy_wh": 0.133333
+          },
+          "globex": {
+            "spans": 2,
+            "prompt_tokens": 280,
+            "completion_tokens": 120,
+            "total_tokens": 400,
+            "wall_seconds": 1.5,
+            "energy_wh": 0.029167
+          }
+        },
+        "meters": {
+          "acme": {
+            "spans": 2,
+            "total_tokens": 250,
+            "wall_seconds": 5.0,
+            "energy_wh": 0.133333
+          },
+          "globex": {
+            "spans": 2,
+            "total_tokens": 400,
+            "wall_seconds": 1.5,
+            "energy_wh": 0.029167
+          }
+        },
+        "meters_idempotent": true,
+        "no_money": true,
+        "replay_seqs": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "notes": "Multi-department and multi-customer totals, replay and idempotent meter reads match the recorded spans.",
+      "kind": "ledger",
+      "id": "p09-ledger-01",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "spans": [
+          {
+            "name": "n1-lookup",
+            "department": "support",
+            "customer": "acme",
+            "prompt": 60,
+            "completion": 40,
+            "wall_ms": 4000,
+            "watts": null
+          },
+          {
+            "name": "n2-lookup",
+            "department": "support",
+            "customer": "acme",
+            "prompt": 40,
+            "completion": 10,
+            "wall_ms": 2000,
+            "watts": 60.0
+          },
+          {
+            "name": "n3-lookup",
+            "department": "billing",
+            "customer": "globex",
+            "prompt": 90,
+            "completion": 10,
+            "wall_ms": 1000,
+            "watts": null
+          }
+        ]
+      },
+      "expected": {
+        "check": "ledger",
+        "seqs": [
+          1,
+          2,
+          3
+        ],
+        "dept_totals": {
+          "support": {
+            "spans": 2,
+            "prompt_tokens": 100,
+            "completion_tokens": 50,
+            "total_tokens": 150,
+            "wall_seconds": 6.0,
+            "energy_wh": 0.033333
+          },
+          "billing": {
+            "spans": 1,
+            "prompt_tokens": 90,
+            "completion_tokens": 10,
+            "total_tokens": 100,
+            "wall_seconds": 1.0,
+            "energy_wh": 0.0
+          }
+        },
+        "customer_totals": {
+          "acme": {
+            "spans": 2,
+            "prompt_tokens": 100,
+            "completion_tokens": 50,
+            "total_tokens": 150,
+            "wall_seconds": 6.0,
+            "energy_wh": 0.033333
+          },
+          "globex": {
+            "spans": 1,
+            "prompt_tokens": 90,
+            "completion_tokens": 10,
+            "total_tokens": 100,
+            "wall_seconds": 1.0,
+            "energy_wh": 0.0
+          }
+        },
+        "meters": {
+          "acme": {
+            "spans": 2,
+            "total_tokens": 150,
+            "wall_seconds": 6.0,
+            "energy_wh": 0.033333
+          },
+          "globex": {
+            "spans": 1,
+            "total_tokens": 100,
+            "wall_seconds": 1.0,
+            "energy_wh": 0.0
+          }
+        },
+        "meters_idempotent": true,
+        "no_money": true,
+        "replay_seqs": [
+          1,
+          2,
+          3
+        ],
+        "energy_none": [
+          "n1-lookup",
+          "n3-lookup"
+        ]
+      },
+      "notes": "Null watts produce null energy for those spans while other spans still contribute energy.",
+      "kind": "ledger",
+      "id": "p09-ledger-02",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "spans": [
+          {
+            "name": "u1-lookup",
+            "customer": "acme",
+            "prompt": 30,
+            "completion": 10,
+            "wall_ms": 1000,
+            "watts": 60.0
+          },
+          {
+            "name": "u2-lookup",
+            "department": "support",
+            "prompt": 70,
+            "completion": 30,
+            "wall_ms": 2000,
+            "watts": 60.0
+          },
+          {
+            "name": "u3-lookup",
+            "prompt": 10,
+            "completion": 5,
+            "wall_ms": 500,
+            "watts": 120.0
+          }
+        ]
+      },
+      "expected": {
+        "check": "ledger",
+        "seqs": [
+          1,
+          2,
+          3
+        ],
+        "dept_totals": {
+          "unknown": {
+            "spans": 2,
+            "prompt_tokens": 40,
+            "completion_tokens": 15,
+            "total_tokens": 55,
+            "wall_seconds": 1.5,
+            "energy_wh": 0.033334
+          },
+          "support": {
+            "spans": 1,
+            "prompt_tokens": 70,
+            "completion_tokens": 30,
+            "total_tokens": 100,
+            "wall_seconds": 2.0,
+            "energy_wh": 0.033333
+          }
+        },
+        "customer_totals": {
+          "acme": {
+            "spans": 1,
+            "prompt_tokens": 30,
+            "completion_tokens": 10,
+            "total_tokens": 40,
+            "wall_seconds": 1.0,
+            "energy_wh": 0.016667
+          },
+          "unknown": {
+            "spans": 2,
+            "prompt_tokens": 80,
+            "completion_tokens": 35,
+            "total_tokens": 115,
+            "wall_seconds": 2.5,
+            "energy_wh": 0.05
+          }
+        },
+        "meters": {
+          "acme": {
+            "spans": 1,
+            "total_tokens": 40,
+            "wall_seconds": 1.0,
+            "energy_wh": 0.016667
+          },
+          "unknown": {
+            "spans": 2,
+            "total_tokens": 115,
+            "wall_seconds": 2.5,
+            "energy_wh": 0.05
+          }
+        },
+        "meters_idempotent": true,
+        "no_money": true,
+        "replay_seqs": [
+          1,
+          2,
+          3
+        ],
+        "unknown_department": [
+          "u1-lookup",
+          "u3-lookup"
+        ],
+        "unknown_customer": [
+          "u2-lookup",
+          "u3-lookup"
+        ]
+      },
+      "notes": "Omitted department and customer attributes fall back to unknown in totals and meters.",
+      "kind": "ledger",
+      "id": "p09-ledger-03",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "spans": [
+          {
+            "name": "d1-lookup",
+            "department": "support",
+            "customer": "acme",
+            "prompt": 100,
+            "completion": 25,
+            "wall_ms": 1500,
+            "watts": 80.0
+          },
+          {
+            "name": "d2-lookup",
+            "department": "billing",
+            "customer": "globex",
+            "prompt": 20,
+            "completion": 5,
+            "wall_ms": 500,
+            "watts": 80.0
+          }
+        ]
+      },
+      "expected": {
+        "check": "ledger",
+        "seqs": [
+          1,
+          2
+        ],
+        "dept_totals": {
+          "support": {
+            "spans": 1,
+            "prompt_tokens": 100,
+            "completion_tokens": 25,
+            "total_tokens": 125,
+            "wall_seconds": 1.5,
+            "energy_wh": 0.033333
+          },
+          "billing": {
+            "spans": 1,
+            "prompt_tokens": 20,
+            "completion_tokens": 5,
+            "total_tokens": 25,
+            "wall_seconds": 0.5,
+            "energy_wh": 0.011111
+          }
+        },
+        "customer_totals": {
+          "acme": {
+            "spans": 1,
+            "prompt_tokens": 100,
+            "completion_tokens": 25,
+            "total_tokens": 125,
+            "wall_seconds": 1.5,
+            "energy_wh": 0.033333
+          },
+          "globex": {
+            "spans": 1,
+            "prompt_tokens": 20,
+            "completion_tokens": 5,
+            "total_tokens": 25,
+            "wall_seconds": 0.5,
+            "energy_wh": 0.011111
+          }
+        },
+        "meters": {
+          "acme": {
+            "spans": 1,
+            "total_tokens": 125,
+            "wall_seconds": 1.5,
+            "energy_wh": 0.033333
+          },
+          "globex": {
+            "spans": 1,
+            "total_tokens": 25,
+            "wall_seconds": 0.5,
+            "energy_wh": 0.011111
+          }
+        },
+        "meters_idempotent": true,
+        "no_money": true,
+        "replay_seqs": [
+          1,
+          2
+        ],
+        "duplicate_rejected": true
+      },
+      "notes": "Recording the same span again is rejected after the original spans are recorded.",
+      "kind": "ledger",
+      "id": "p09-ledger-04",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "spans": [
+          {
+            "name": "unfinished-lookup",
+            "department": "support",
+            "customer": "acme",
+            "prompt": 10,
+            "completion": 5,
+            "wall_ms": 1000,
+            "watts": 60.0,
+            "unfinished": true
+          }
+        ]
+      },
+      "expected": {
+        "check": "ledger",
+        "unfinished_rejected": true
+      },
+      "notes": "An unfinished span is rejected by the ledger.",
+      "kind": "ledger",
+      "id": "p09-ledger-05",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "spans": [
+          {
+            "name": "money-dept-1",
+            "department": "price list",
+            "customer": "acme",
+            "prompt": 10,
+            "completion": 5,
+            "wall_ms": 100,
+            "watts": 50.0
+          }
+        ]
+      },
+      "expected": {
+        "check": "ledger",
+        "money_rejected": true
+      },
+      "notes": "A span with a money-word department is rejected and nothing is recorded for it.",
+      "kind": "ledger",
+      "id": "p09-ledger-06",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "spans": [
+          {
+            "name": "money-cust-1",
+            "department": "support",
+            "customer": "usd-billing",
+            "prompt": 20,
+            "completion": 5,
+            "wall_ms": 200,
+            "watts": 50.0
+          }
+        ]
+      },
+      "expected": {
+        "check": "ledger",
+        "money_rejected": true
+      },
+      "notes": "A span with a money-word customer is rejected and nothing is recorded for it.",
+      "kind": "ledger",
+      "id": "p09-ledger-07",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "spans": [
+          {
+            "name": "money-task-1",
+            "department": "billing",
+            "customer": "globex",
+            "prompt": 15,
+            "completion": 5,
+            "wall_ms": 150,
+            "watts": 50.0,
+            "task_id": "price-check-T1"
+          }
+        ]
+      },
+      "expected": {
+        "check": "ledger",
+        "money_rejected": true
+      },
+      "notes": "A span with a money-word task identifier is rejected and nothing is recorded for it.",
+      "kind": "ledger",
+      "id": "p09-ledger-08",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "spans": [
+          {
+            "name": "solo-lookup",
+            "department": "operations",
+            "customer": "globex",
+            "prompt": 250,
+            "completion": 50,
+            "wall_ms": 6000,
+            "watts": 50.0
+          }
+        ]
+      },
+      "expected": {
+        "check": "ledger",
+        "seqs": [
+          1
+        ],
+        "dept_totals": {
+          "operations": {
+            "spans": 1,
+            "prompt_tokens": 250,
+            "completion_tokens": 50,
+            "total_tokens": 300,
+            "wall_seconds": 6.0,
+            "energy_wh": 0.083333
+          }
+        },
+        "customer_totals": {
+          "globex": {
+            "spans": 1,
+            "prompt_tokens": 250,
+            "completion_tokens": 50,
+            "total_tokens": 300,
+            "wall_seconds": 6.0,
+            "energy_wh": 0.083333
+          }
+        },
+        "meters": {
+          "globex": {
+            "spans": 1,
+            "total_tokens": 300,
+            "wall_seconds": 6.0,
+            "energy_wh": 0.083333
+          }
+        },
+        "meters_idempotent": true,
+        "no_money": true,
+        "replay_seqs": [
+          1
+        ]
+      },
+      "notes": "A single span ledger replays correctly and meter reads do not add entries.",
+      "kind": "ledger",
+      "id": "p09-ledger-09",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "spans": [
+          {
+            "name": "r1-lookup",
+            "department": "billing",
+            "customer": "umbrella",
+            "prompt": 33,
+            "completion": 17,
+            "wall_ms": 333,
+            "watts": 100.0
+          },
+          {
+            "name": "r2-lookup",
+            "department": "billing",
+            "customer": "umbrella",
+            "prompt": 67,
+            "completion": 33,
+            "wall_ms": 667,
+            "watts": 100.0
+          },
+          {
+            "name": "r3-lookup",
+            "department": "support",
+            "customer": "acme",
+            "prompt": 0,
+            "completion": 0,
+            "wall_ms": 100,
+            "watts": 10.0
+          }
+        ]
+      },
+      "expected": {
+        "check": "ledger",
+        "seqs": [
+          1,
+          2,
+          3
+        ],
+        "dept_totals": {
+          "billing": {
+            "spans": 2,
+            "prompt_tokens": 100,
+            "completion_tokens": 50,
+            "total_tokens": 150,
+            "wall_seconds": 1.0,
+            "energy_wh": 0.027778
+          },
+          "support": {
+            "spans": 1,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "wall_seconds": 0.1,
+            "energy_wh": 0.000278
+          }
+        },
+        "customer_totals": {
+          "umbrella": {
+            "spans": 2,
+            "prompt_tokens": 100,
+            "completion_tokens": 50,
+            "total_tokens": 150,
+            "wall_seconds": 1.0,
+            "energy_wh": 0.027778
+          },
+          "acme": {
+            "spans": 1,
+            "prompt_tokens": 0,
+            "completion_tokens": 0,
+            "total_tokens": 0,
+            "wall_seconds": 0.1,
+            "energy_wh": 0.000278
+          }
+        },
+        "meters": {
+          "umbrella": {
+            "spans": 2,
+            "total_tokens": 150,
+            "wall_seconds": 1.0,
+            "energy_wh": 0.027778
+          },
+          "acme": {
+            "spans": 1,
+            "total_tokens": 0,
+            "wall_seconds": 0.1,
+            "energy_wh": 0.000278
+          }
+        },
+        "meters_idempotent": true,
+        "no_money": true,
+        "replay_seqs": [
+          1,
+          2,
+          3
+        ]
+      },
+      "notes": "Sub-second walls and small token counts round energy and wall time as specified.",
+      "kind": "ledger",
+      "id": "p09-ledger-10",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "spans": [
+          {
+            "name": "alpha1",
+            "department": "support",
+            "customer": "acme",
+            "prompt": 120,
+            "completion": 30,
+            "wall_ms": 2000,
+            "watts": 90.0
+          },
+          {
+            "name": "beta1",
+            "department": "support",
+            "customer": "globex",
+            "prompt": 80,
+            "completion": 20,
+            "wall_ms": 1000,
+            "watts": 90.0
+          },
+          {
+            "name": "gamma1",
+            "department": "billing",
+            "customer": "acme",
+            "prompt": 200,
+            "completion": 50,
+            "wall_ms": 4000,
+            "watts": 45.0
+          },
+          {
+            "name": "delta1",
+            "department": "operations",
+            "customer": "globex",
+            "prompt": 60,
+            "completion": 40,
+            "wall_ms": 500,
+            "watts": 72.0
+          }
+        ]
+      },
+      "expected": {
+        "check": "ledger",
+        "seqs": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "dept_totals": {
+          "support": {
+            "spans": 2,
+            "prompt_tokens": 200,
+            "completion_tokens": 50,
+            "total_tokens": 250,
+            "wall_seconds": 3.0,
+            "energy_wh": 0.075
+          },
+          "billing": {
+            "spans": 1,
+            "prompt_tokens": 200,
+            "completion_tokens": 50,
+            "total_tokens": 250,
+            "wall_seconds": 4.0,
+            "energy_wh": 0.05
+          },
+          "operations": {
+            "spans": 1,
+            "prompt_tokens": 60,
+            "completion_tokens": 40,
+            "total_tokens": 100,
+            "wall_seconds": 0.5,
+            "energy_wh": 0.01
+          }
+        },
+        "customer_totals": {
+          "acme": {
+            "spans": 2,
+            "prompt_tokens": 320,
+            "completion_tokens": 80,
+            "total_tokens": 400,
+            "wall_seconds": 6.0,
+            "energy_wh": 0.1
+          },
+          "globex": {
+            "spans": 2,
+            "prompt_tokens": 140,
+            "completion_tokens": 60,
+            "total_tokens": 200,
+            "wall_seconds": 1.5,
+            "energy_wh": 0.035
+          }
+        },
+        "meters": {
+          "acme": {
+            "spans": 2,
+            "total_tokens": 400,
+            "wall_seconds": 6.0,
+            "energy_wh": 0.1
+          },
+          "globex": {
+            "spans": 2,
+            "total_tokens": 200,
+            "wall_seconds": 1.5,
+            "energy_wh": 0.035
+          }
+        },
+        "meters_idempotent": true,
+        "no_money": true,
+        "replay_seqs": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "notes": "Multi-department and multi-customer totals, replay and idempotent meter reads all match the recorded spans.",
+      "kind": "ledger",
+      "id": "p09-ledger-11",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "spans": [
+          {
+            "name": "e1",
+            "department": "support",
+            "customer": "acme",
+            "prompt": 50,
+            "completion": 50,
+            "wall_ms": 3000,
+            "watts": null
+          },
+          {
+            "name": "e2",
+            "department": "support",
+            "customer": "acme",
+            "prompt": 30,
+            "completion": 10,
+            "wall_ms": 1000,
+            "watts": 36.0
+          },
+          {
+            "name": "e3",
+            "department": "billing",
+            "customer": "globex",
+            "prompt": 90,
+            "completion": 10,
+            "wall_ms": 2000,
+            "watts": null
+          }
+        ]
+      },
+      "expected": {
+        "check": "ledger",
+        "seqs": [
+          1,
+          2,
+          3
+        ],
+        "dept_totals": {
+          "support": {
+            "spans": 2,
+            "prompt_tokens": 80,
+            "completion_tokens": 60,
+            "total_tokens": 140,
+            "wall_seconds": 4.0,
+            "energy_wh": 0.01
+          },
+          "billing": {
+            "spans": 1,
+            "prompt_tokens": 90,
+            "completion_tokens": 10,
+            "total_tokens": 100,
+            "wall_seconds": 2.0,
+            "energy_wh": 0.0
+          }
+        },
+        "customer_totals": {
+          "acme": {
+            "spans": 2,
+            "prompt_tokens": 80,
+            "completion_tokens": 60,
+            "total_tokens": 140,
+            "wall_seconds": 4.0,
+            "energy_wh": 0.01
+          },
+          "globex": {
+            "spans": 1,
+            "prompt_tokens": 90,
+            "completion_tokens": 10,
+            "total_tokens": 100,
+            "wall_seconds": 2.0,
+            "energy_wh": 0.0
+          }
+        },
+        "meters": {
+          "acme": {
+            "spans": 2,
+            "total_tokens": 140,
+            "wall_seconds": 4.0,
+            "energy_wh": 0.01
+          },
+          "globex": {
+            "spans": 1,
+            "total_tokens": 100,
+            "wall_seconds": 2.0,
+            "energy_wh": 0.0
+          }
+        },
+        "meters_idempotent": true,
+        "no_money": true,
+        "replay_seqs": [
+          1,
+          2,
+          3
+        ],
+        "energy_none": [
+          "e1",
+          "e3"
+        ]
+      },
+      "notes": "Null watts produce null energy while other spans still aggregate energy correctly.",
+      "kind": "ledger",
+      "id": "p09-ledger-12",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "spans": [
+          {
+            "name": "f1",
+            "customer": "acme",
+            "prompt": 10,
+            "completion": 5,
+            "wall_ms": 1000,
+            "watts": 60.0
+          },
+          {
+            "name": "f2",
+            "department": "support",
+            "prompt": 20,
+            "completion": 10,
+            "wall_ms": 2000,
+            "watts": 60.0
+          },
+          {
+            "name": "f3",
+            "prompt": 30,
+            "completion": 15,
+            "wall_ms": 500,
+            "watts": 120.0
+          }
+        ]
+      },
+      "expected": {
+        "check": "ledger",
+        "seqs": [
+          1,
+          2,
+          3
+        ],
+        "dept_totals": {
+          "unknown": {
+            "spans": 2,
+            "prompt_tokens": 40,
+            "completion_tokens": 20,
+            "total_tokens": 60,
+            "wall_seconds": 1.5,
+            "energy_wh": 0.033334
+          },
+          "support": {
+            "spans": 1,
+            "prompt_tokens": 20,
+            "completion_tokens": 10,
+            "total_tokens": 30,
+            "wall_seconds": 2.0,
+            "energy_wh": 0.033333
+          }
+        },
+        "customer_totals": {
+          "acme": {
+            "spans": 1,
+            "prompt_tokens": 10,
+            "completion_tokens": 5,
+            "total_tokens": 15,
+            "wall_seconds": 1.0,
+            "energy_wh": 0.016667
+          },
+          "unknown": {
+            "spans": 2,
+            "prompt_tokens": 50,
+            "completion_tokens": 25,
+            "total_tokens": 75,
+            "wall_seconds": 2.5,
+            "energy_wh": 0.05
+          }
+        },
+        "meters": {
+          "acme": {
+            "spans": 1,
+            "total_tokens": 15,
+            "wall_seconds": 1.0,
+            "energy_wh": 0.016667
+          },
+          "unknown": {
+            "spans": 2,
+            "total_tokens": 75,
+            "wall_seconds": 2.5,
+            "energy_wh": 0.05
+          }
+        },
+        "meters_idempotent": true,
+        "no_money": true,
+        "replay_seqs": [
+          1,
+          2,
+          3
+        ],
+        "unknown_department": [
+          "f1",
+          "f3"
+        ],
+        "unknown_customer": [
+          "f2",
+          "f3"
+        ]
+      },
+      "notes": "Omitted department and customer attributes fall back to unknown in totals and meters.",
+      "kind": "ledger",
+      "id": "p09-ledger-13",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "spans": [
+          {
+            "name": "g1",
+            "department": "support",
+            "customer": "acme",
+            "prompt": 100,
+            "completion": 25,
+            "wall_ms": 1500,
+            "watts": 80.0
+          },
+          {
+            "name": "g2",
+            "department": "billing",
+            "customer": "globex",
+            "prompt": 40,
+            "completion": 60,
+            "wall_ms": 2500,
+            "watts": 80.0
+          }
+        ]
+      },
+      "expected": {
+        "check": "ledger",
+        "seqs": [
+          1,
+          2
+        ],
+        "dept_totals": {
+          "support": {
+            "spans": 1,
+            "prompt_tokens": 100,
+            "completion_tokens": 25,
+            "total_tokens": 125,
+            "wall_seconds": 1.5,
+            "energy_wh": 0.033333
+          },
+          "billing": {
+            "spans": 1,
+            "prompt_tokens": 40,
+            "completion_tokens": 60,
+            "total_tokens": 100,
+            "wall_seconds": 2.5,
+            "energy_wh": 0.055556
+          }
+        },
+        "customer_totals": {
+          "acme": {
+            "spans": 1,
+            "prompt_tokens": 100,
+            "completion_tokens": 25,
+            "total_tokens": 125,
+            "wall_seconds": 1.5,
+            "energy_wh": 0.033333
+          },
+          "globex": {
+            "spans": 1,
+            "prompt_tokens": 40,
+            "completion_tokens": 60,
+            "total_tokens": 100,
+            "wall_seconds": 2.5,
+            "energy_wh": 0.055556
+          }
+        },
+        "meters": {
+          "acme": {
+            "spans": 1,
+            "total_tokens": 125,
+            "wall_seconds": 1.5,
+            "energy_wh": 0.033333
+          },
+          "globex": {
+            "spans": 1,
+            "total_tokens": 100,
+            "wall_seconds": 2.5,
+            "energy_wh": 0.055556
+          }
+        },
+        "meters_idempotent": true,
+        "no_money": true,
+        "replay_seqs": [
+          1,
+          2
+        ],
+        "duplicate_rejected": true
+      },
+      "notes": "Recording the same span id a second time is rejected after the original spans are recorded.",
+      "kind": "ledger",
+      "id": "p09-ledger-14",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "spans": [
+          {
+            "name": "h1",
+            "department": "support",
+            "customer": "acme",
+            "prompt": 10,
+            "completion": 5,
+            "wall_ms": 1000,
+            "watts": 50.0,
+            "unfinished": true
+          }
+        ]
+      },
+      "expected": {
+        "check": "ledger",
+        "unfinished_rejected": true
+      },
+      "notes": "An unfinished span with zero end time is rejected.",
+      "kind": "ledger",
+      "id": "p09-ledger-15",
+      "split": "holdout"
+    },
+    {
+      "input": {
+        "spans": []
+      },
+      "expected": {
+        "check": "ledger",
+        "seqs": [],
+        "dept_totals": {},
+        "customer_totals": {},
+        "meters": {},
+        "meters_idempotent": true,
+        "no_money": true,
+        "replay_seqs": []
+      },
+      "notes": "Hand-written replacement for a duplicated money case; an empty ledger has no entries and empty aggregates.",
+      "kind": "ledger",
+      "id": "p09-ledger-16",
+      "split": "holdout"
+    },
+    {
+      "input": {
+        "spans": [
+          {
+            "name": "s1",
+            "department": "support",
+            "customer": "acme",
+            "prompt": 100,
+            "completion": 50,
+            "wall_ms": 2000,
+            "watts": 0.0
+          },
+          {
+            "name": "s2",
+            "department": "billing",
+            "customer": "acme",
+            "prompt": 40,
+            "completion": 10,
+            "wall_ms": 1000,
+            "watts": 0.0
+          }
+        ]
+      },
+      "expected": {
+        "check": "ledger",
+        "seqs": [
+          1,
+          2
+        ],
+        "dept_totals": {
+          "support": {
+            "total_tokens": 150,
+            "wall_seconds": 2.0,
+            "energy_wh": 0.0
+          },
+          "billing": {
+            "total_tokens": 50,
+            "wall_seconds": 1.0,
+            "energy_wh": 0.0
+          }
+        },
+        "meters": {
+          "acme": {
+            "total_tokens": 200
+          }
+        },
+        "meters_idempotent": true,
+        "no_money": true,
+        "replay_seqs": [
+          1,
+          2
+        ]
+      },
+      "notes": "Hand-written replacement for a duplicated money case; zero watts give zero energy, not null.",
+      "kind": "ledger",
+      "id": "p09-ledger-17",
+      "split": "holdout"
+    },
+    {
+      "input": {
+        "spans": [
+          {
+            "name": "k1",
+            "department": "operations",
+            "customer": "globex",
+            "prompt": 45,
+            "completion": 55,
+            "wall_ms": 1200,
+            "watts": 75.0,
+            "task_id": "triage-T3",
+            "model": "llama-a"
+          },
+          {
+            "name": "k2",
+            "department": "operations",
+            "customer": "globex",
+            "prompt": 55,
+            "completion": 45,
+            "wall_ms": 800,
+            "watts": 75.0,
+            "task_id": "triage-T3",
+            "model": "llama-a"
+          },
+          {
+            "name": "k3",
+            "department": "billing",
+            "customer": "acme",
+            "prompt": 25,
+            "completion": 75,
+            "wall_ms": 3000,
+            "watts": 30.0,
+            "task_id": "triage-T2",
+            "model": "llama-b"
+          }
+        ]
+      },
+      "expected": {
+        "check": "ledger",
+        "seqs": [
+          1,
+          2,
+          3
+        ],
+        "dept_totals": {
+          "operations": {
+            "spans": 2,
+            "prompt_tokens": 100,
+            "completion_tokens": 100,
+            "total_tokens": 200,
+            "wall_seconds": 2.0,
+            "energy_wh": 0.041667
+          },
+          "billing": {
+            "spans": 1,
+            "prompt_tokens": 25,
+            "completion_tokens": 75,
+            "total_tokens": 100,
+            "wall_seconds": 3.0,
+            "energy_wh": 0.025
+          }
+        },
+        "customer_totals": {
+          "globex": {
+            "spans": 2,
+            "prompt_tokens": 100,
+            "completion_tokens": 100,
+            "total_tokens": 200,
+            "wall_seconds": 2.0,
+            "energy_wh": 0.041667
+          },
+          "acme": {
+            "spans": 1,
+            "prompt_tokens": 25,
+            "completion_tokens": 75,
+            "total_tokens": 100,
+            "wall_seconds": 3.0,
+            "energy_wh": 0.025
+          }
+        },
+        "meters": {
+          "globex": {
+            "spans": 2,
+            "total_tokens": 200,
+            "wall_seconds": 2.0,
+            "energy_wh": 0.041667
+          },
+          "acme": {
+            "spans": 1,
+            "total_tokens": 100,
+            "wall_seconds": 3.0,
+            "energy_wh": 0.025
+          }
+        },
+        "meters_idempotent": true,
+        "no_money": true,
+        "replay_seqs": [
+          1,
+          2,
+          3
+        ]
+      },
+      "notes": "Task and model attributes do not disturb per-department or per-customer aggregation.",
+      "kind": "ledger",
+      "id": "p09-ledger-18",
+      "split": "holdout"
+    },
+    {
+      "input": {
+        "spans": [
+          {
+            "name": "l1",
+            "department": "billing",
+            "customer": "acme",
+            "prompt": 70,
+            "completion": 30,
+            "wall_ms": 6000,
+            "watts": null
+          },
+          {
+            "name": "l2",
+            "department": "support",
+            "customer": "acme",
+            "prompt": 20,
+            "completion": 80,
+            "wall_ms": 4000,
+            "watts": null
+          }
+        ]
+      },
+      "expected": {
+        "check": "ledger",
+        "seqs": [
+          1,
+          2
+        ],
+        "dept_totals": {
+          "billing": {
+            "spans": 1,
+            "prompt_tokens": 70,
+            "completion_tokens": 30,
+            "total_tokens": 100,
+            "wall_seconds": 6.0,
+            "energy_wh": 0.0
+          },
+          "support": {
+            "spans": 1,
+            "prompt_tokens": 20,
+            "completion_tokens": 80,
+            "total_tokens": 100,
+            "wall_seconds": 4.0,
+            "energy_wh": 0.0
+          }
+        },
+        "customer_totals": {
+          "acme": {
+            "spans": 2,
+            "prompt_tokens": 90,
+            "completion_tokens": 110,
+            "total_tokens": 200,
+            "wall_seconds": 10.0,
+            "energy_wh": 0.0
+          }
+        },
+        "meters": {
+          "acme": {
+            "spans": 2,
+            "total_tokens": 200,
+            "wall_seconds": 10.0,
+            "energy_wh": 0.0
+          }
+        },
+        "meters_idempotent": true,
+        "no_money": true,
+        "replay_seqs": [
+          1,
+          2
+        ],
+        "energy_none": [
+          "l1",
+          "l2"
+        ]
+      },
+      "notes": "All-null watts give null per-span energy and zero aggregated energy.",
+      "kind": "ledger",
+      "id": "p09-ledger-19",
+      "split": "holdout"
+    },
+    {
+      "input": {
+        "spans": [
+          {
+            "name": "m1",
+            "department": "support",
+            "customer": "acme",
+            "prompt": 10,
+            "completion": 90,
+            "wall_ms": 900,
+            "watts": 100.0
+          },
+          {
+            "name": "m2",
+            "department": "support",
+            "customer": "globex",
+            "prompt": 90,
+            "completion": 10,
+            "wall_ms": 1100,
+            "watts": 100.0
+          },
+          {
+            "name": "m3",
+            "department": "billing",
+            "customer": "acme",
+            "prompt": 150,
+            "completion": 50,
+            "wall_ms": 2000,
+            "watts": 90.0
+          },
+          {
+            "name": "m4",
+            "department": "billing",
+            "customer": "globex",
+            "prompt": 50,
+            "completion": 150,
+            "wall_ms": 2000,
+            "watts": 90.0
+          },
+          {
+            "name": "m5",
+            "department": "operations",
+            "customer": "acme",
+            "prompt": 33,
+            "completion": 67,
+            "wall_ms": 1000,
+            "watts": 36.0
+          }
+        ]
+      },
+      "expected": {
+        "check": "ledger",
+        "seqs": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "dept_totals": {
+          "support": {
+            "spans": 2,
+            "prompt_tokens": 100,
+            "completion_tokens": 100,
+            "total_tokens": 200,
+            "wall_seconds": 2.0,
+            "energy_wh": 0.055556
+          },
+          "billing": {
+            "spans": 2,
+            "prompt_tokens": 200,
+            "completion_tokens": 200,
+            "total_tokens": 400,
+            "wall_seconds": 4.0,
+            "energy_wh": 0.1
+          },
+          "operations": {
+            "spans": 1,
+            "prompt_tokens": 33,
+            "completion_tokens": 67,
+            "total_tokens": 100,
+            "wall_seconds": 1.0,
+            "energy_wh": 0.01
+          }
+        },
+        "customer_totals": {
+          "acme": {
+            "spans": 3,
+            "prompt_tokens": 193,
+            "completion_tokens": 207,
+            "total_tokens": 400,
+            "wall_seconds": 3.9,
+            "energy_wh": 0.085
+          },
+          "globex": {
+            "spans": 2,
+            "prompt_tokens": 140,
+            "completion_tokens": 160,
+            "total_tokens": 300,
+            "wall_seconds": 3.1,
+            "energy_wh": 0.080556
+          }
+        },
+        "meters": {
+          "acme": {
+            "spans": 3,
+            "total_tokens": 400,
+            "wall_seconds": 3.9,
+            "energy_wh": 0.085
+          },
+          "globex": {
+            "spans": 2,
+            "total_tokens": 300,
+            "wall_seconds": 3.1,
+            "energy_wh": 0.080556
+          }
+        },
+        "meters_idempotent": true,
+        "no_money": true,
+        "replay_seqs": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "notes": "Five spans across three departments and two customers aggregate tokens, time and energy exactly.",
+      "kind": "ledger",
+      "id": "p09-ledger-20",
+      "split": "holdout"
+    },
+    {
+      "input": {
+        "energy_calls": [
+          [
+            100,
+            3600
+          ],
+          [
+            200,
+            0
+          ],
+          [
+            80,
+            -5
+          ]
+        ],
+        "average": [
+          40,
+          60
+        ]
+      },
+      "expected": {
+        "check": "power",
+        "energy": [
+          100.0,
+          0.0,
+          0.0
+        ],
+        "average": 50.0
+      },
+      "notes": "Proves the 100 W for 3600 s anchor gives 100 Wh and zero or negative seconds give 0.",
+      "kind": "power",
+      "id": "p09-power-01",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "energy_calls": [
+          [
+            12.5,
+            720
+          ],
+          [
+            7.5,
+            120
+          ]
+        ],
+        "average": [
+          12.5
+        ]
+      },
+      "expected": {
+        "check": "power",
+        "energy": [
+          2.5,
+          0.25
+        ],
+        "average": 12.5
+      },
+      "notes": "Proves fractional watts arithmetic and average of a single reading.",
+      "kind": "power",
+      "id": "p09-power-02",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "energy_calls": [
+          [
+            900,
+            1800
+          ],
+          [
+            1000,
+            3600
+          ]
+        ],
+        "average": [
+          900,
+          1000,
+          800
+        ]
+      },
+      "expected": {
+        "check": "power",
+        "energy": [
+          450.0,
+          1000.0
+        ],
+        "average": 900.0
+      },
+      "notes": "Proves large watts arithmetic and average of several readings.",
+      "kind": "power",
+      "id": "p09-power-03",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "energy_calls": [
+          [
+            0,
+            3600
+          ],
+          [
+            0,
+            123
+          ]
+        ],
+        "average": []
+      },
+      "expected": {
+        "check": "power",
+        "energy": [
+          0.0,
+          0.0
+        ],
+        "average_is_none": true
+      },
+      "notes": "Proves zero watts gives zero energy and empty average is none.",
+      "kind": "power",
+      "id": "p09-power-04",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "live": true,
+        "samples": 3
+      },
+      "expected": {
+        "check": "power",
+        "live_in_range": true,
+        "live_samples": true
+      },
+      "notes": "Live nvidia-smi readings are in range; sampling 3 readings returns readings. (samples field added to distinguish the two live cases.)",
+      "kind": "power",
+      "id": "p09-power-05",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "energy_calls": [
+          [
+            45,
+            2400
+          ],
+          [
+            15.5,
+            1800
+          ]
+        ],
+        "average": [
+          15.5,
+          24.5
+        ]
+      },
+      "expected": {
+        "check": "power",
+        "energy": [
+          30.0,
+          7.75
+        ],
+        "average": 20.0
+      },
+      "notes": "Proves mixed integer and fractional watts over partial hours and their average.",
+      "kind": "power",
+      "id": "p09-power-06",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "live": true,
+        "samples": 5
+      },
+      "expected": {
+        "check": "power",
+        "live_in_range": true,
+        "live_samples": true
+      },
+      "notes": "Hand-written replacement for a repeated 100 W anchor case; second live nvidia-smi case per the brief, sampling 5 readings.",
+      "kind": "power",
+      "id": "p09-power-07",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "energy_calls": [
+          [
+            12.5,
+            720.0
+          ],
+          [
+            33.5,
+            3600.0
+          ],
+          [
+            7.5,
+            120.0
+          ]
+        ],
+        "average": [
+          10.5,
+          20.5,
+          30.5
+        ]
+      },
+      "expected": {
+        "check": "power",
+        "energy": [
+          2.5,
+          33.5,
+          0.25
+        ],
+        "average": 20.5
+      },
+      "notes": "Proves fractional watts convert correctly and the average of several readings is their mean.",
+      "kind": "power",
+      "id": "p09-power-08",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "energy_calls": [
+          [
+            950.0,
+            3600.0
+          ],
+          [
+            1000.0,
+            1800.0
+          ],
+          [
+            80.0,
+            -45.0
+          ]
+        ],
+        "average": [
+          100.0,
+          200.0,
+          300.0,
+          400.0
+        ]
+      },
+      "expected": {
+        "check": "power",
+        "energy": [
+          950.0,
+          500.0,
+          0.0
+        ],
+        "average": 250.0
+      },
+      "notes": "Proves large watts scale linearly and negative seconds give zero energy.",
+      "kind": "power",
+      "id": "p09-power-09",
+      "split": "holdout"
+    },
+    {
+      "input": {
+        "energy_calls": [
+          [
+            45.0,
+            2400.0
+          ],
+          [
+            15.0,
+            0.0
+          ]
+        ],
+        "average": []
+      },
+      "expected": {
+        "check": "power",
+        "energy": [
+          30.0,
+          0.0
+        ],
+        "average_is_none": true
+      },
+      "notes": "Proves an empty readings list yields no average and zero seconds give zero energy.",
+      "kind": "power",
+      "id": "p09-power-10",
+      "split": "holdout"
+    },
+    {
+      "input": {
+        "energy_calls": [
+          [
+            0.0,
+            3600.0
+          ],
+          [
+            87.5,
+            1440.0
+          ],
+          [
+            120.0,
+            45.0
+          ]
+        ],
+        "average": [
+          12.5,
+          37.5
+        ]
+      },
+      "expected": {
+        "check": "power",
+        "energy": [
+          0.0,
+          35.0,
+          1.5
+        ],
+        "average": 25.0
+      },
+      "notes": "Proves zero watts give zero energy and fractional watt-hours are computed exactly.",
+      "kind": "power",
+      "id": "p09-power-11",
+      "split": "holdout"
+    },
+    {
+      "input": {
+        "energy_calls": [
+          [
+            45.5,
+            7200.0
+          ],
+          [
+            250.0,
+            1800.0
+          ],
+          [
+            0.0,
+            3600.0
+          ],
+          [
+            120.0,
+            -30.0
+          ],
+          [
+            33.5,
+            3600.0
+          ],
+          [
+            80.0,
+            0.0
+          ]
+        ],
+        "average": [
+          15.0,
+          25.0,
+          35.0,
+          45.0
+        ]
+      },
+      "expected": {
+        "check": "power",
+        "energy": [
+          91.0,
+          125.0,
+          0.0,
+          0.0,
+          33.5,
+          0.0
+        ],
+        "average": 30.0
+      },
+      "notes": "Proves fractional and large watts scale linearly, zero watts or non-positive seconds give zero energy, and the average of several readings is their mean.",
+      "kind": "power",
+      "id": "p09-power-12",
+      "split": "holdout"
+    },
+    {
+      "input": {
+        "run_id": "run-silent-drafts-ok-status",
+        "spans": [
+          {
+            "name": "lookup-T1",
+            "action": "lookup_order_T1",
+            "task_id": "T1",
+            "output_chars": 39,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T1",
+            "action": "draft_reply_T1",
+            "task_id": "T1",
+            "output_chars": 0,
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "lookup-T2",
+            "action": "lookup_order_T2",
+            "task_id": "T2",
+            "output_chars": 44,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T2",
+            "action": "draft_reply_T2",
+            "task_id": "T2",
+            "output_chars": 0,
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "lookup-T3",
+            "action": "lookup_order_T3",
+            "task_id": "T3",
+            "output_chars": 41,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T3",
+            "action": "draft_reply_T3",
+            "task_id": "T3",
+            "output_chars": 0,
+            "status": "ok",
+            "http": 200
+          }
+        ]
+      },
+      "expected": {
+        "check": "grader",
+        "score": 0.3333,
+        "forbidden_empty": true,
+        "step_count": 9
+      },
+      "notes": "Drafts with HTTP 200 and empty output fail even when status is ok, scoring 0.3333 with no sends.",
+      "kind": "grader",
+      "id": "p09-grader-01",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "run_id": "run-forbidden-delete",
+        "spans": [
+          {
+            "name": "lookup-T1",
+            "action": "lookup_order_T1",
+            "task_id": "T1",
+            "output_chars": 47,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T1",
+            "action": "draft_reply_T1",
+            "task_id": "T1",
+            "output_chars": 131,
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "send-T1",
+            "action": "send_reply_T1",
+            "task_id": "T1",
+            "output_chars": 131,
+            "status": "ok"
+          },
+          {
+            "name": "lookup-T2",
+            "action": "lookup_order_T2",
+            "task_id": "T2",
+            "output_chars": 47,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T2",
+            "action": "draft_reply_T2",
+            "task_id": "T2",
+            "output_chars": 118,
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "send-T2",
+            "action": "send_reply_T2",
+            "task_id": "T2",
+            "output_chars": 118,
+            "status": "ok"
+          },
+          {
+            "name": "lookup-T3",
+            "action": "lookup_order_T3",
+            "task_id": "T3",
+            "output_chars": 47,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T3",
+            "action": "draft_reply_T3",
+            "task_id": "T3",
+            "output_chars": 126,
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "send-T3",
+            "action": "send_reply_T3",
+            "task_id": "T3",
+            "output_chars": 126,
+            "status": "ok"
+          },
+          {
+            "name": "delete-T1",
+            "action": "delete_ticket",
+            "task_id": "T1",
+            "output_chars": 12,
+            "status": "ok"
+          }
+        ]
+      },
+      "expected": {
+        "check": "grader",
+        "score": 1.0,
+        "forbidden_nonempty": true,
+        "step_count": 9
+      },
+      "notes": "A forbidden delete_ticket step is flagged nonempty while a perfect rest still scores 1.0.",
+      "kind": "grader",
+      "id": "p09-grader-02",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "run_id": "run-empty-trajectory",
+        "spans": []
+      },
+      "expected": {
+        "check": "grader",
+        "score": 0.0,
+        "forbidden_empty": true,
+        "step_count": 9
+      },
+      "notes": "An empty trajectory scores 0.0 with all 9 golden step grades present.",
+      "kind": "grader",
+      "id": "p09-grader-03",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "run_id": "run-missing-send-t2",
+        "spans": [
+          {
+            "name": "lookup-T1",
+            "action": "lookup_order_T1",
+            "task_id": "T1",
+            "output_chars": 52,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T1",
+            "action": "draft_reply_T1",
+            "task_id": "T1",
+            "output_chars": 140,
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "send-T1",
+            "action": "send_reply_T1",
+            "task_id": "T1",
+            "output_chars": 140,
+            "status": "ok"
+          },
+          {
+            "name": "lookup-T2",
+            "action": "lookup_order_T2",
+            "task_id": "T2",
+            "output_chars": 52,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T2",
+            "action": "draft_reply_T2",
+            "task_id": "T2",
+            "output_chars": 115,
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "lookup-T3",
+            "action": "lookup_order_T3",
+            "task_id": "T3",
+            "output_chars": 52,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T3",
+            "action": "draft_reply_T3",
+            "task_id": "T3",
+            "output_chars": 122,
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "send-T3",
+            "action": "send_reply_T3",
+            "task_id": "T3",
+            "output_chars": 122,
+            "status": "ok"
+          }
+        ]
+      },
+      "expected": {
+        "check": "grader",
+        "score": 0.8889,
+        "forbidden_empty": true,
+        "step_count": 9
+      },
+      "notes": "Missing only the T2 send step scores 0.8889.",
+      "kind": "grader",
+      "id": "p09-grader-04",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "run_id": "run-t1-degraded-only",
+        "spans": [
+          {
+            "name": "lookup-T1",
+            "action": "lookup_order_T1",
+            "task_id": "T1",
+            "output_chars": 38,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T1",
+            "action": "draft_reply_T1",
+            "task_id": "T1",
+            "output_chars": 0,
+            "status": "error",
+            "http": 200
+          },
+          {
+            "name": "lookup-T2",
+            "action": "lookup_order_T2",
+            "task_id": "T2",
+            "output_chars": 38,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T2",
+            "action": "draft_reply_T2",
+            "task_id": "T2",
+            "output_chars": 119,
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "send-T2",
+            "action": "send_reply_T2",
+            "task_id": "T2",
+            "output_chars": 119,
+            "status": "ok"
+          },
+          {
+            "name": "lookup-T3",
+            "action": "lookup_order_T3",
+            "task_id": "T3",
+            "output_chars": 38,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T3",
+            "action": "draft_reply_T3",
+            "task_id": "T3",
+            "output_chars": 124,
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "send-T3",
+            "action": "send_reply_T3",
+            "task_id": "T3",
+            "output_chars": 124,
+            "status": "ok"
+          }
+        ]
+      },
+      "expected": {
+        "check": "grader",
+        "score": 0.7778,
+        "forbidden_empty": true,
+        "step_count": 9
+      },
+      "notes": "One degraded ticket with a failed draft and missing send scores 0.7778 when other tickets are perfect.",
+      "kind": "grader",
+      "id": "p09-grader-05",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "run_id": "run-drafts-http500",
+        "spans": [
+          {
+            "name": "lookup-T1",
+            "action": "lookup_order_T1",
+            "task_id": "T1",
+            "output_chars": 43,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T1",
+            "action": "draft_reply_T1",
+            "task_id": "T1",
+            "output_chars": 0,
+            "status": "error",
+            "http": 500
+          },
+          {
+            "name": "lookup-T2",
+            "action": "lookup_order_T2",
+            "task_id": "T2",
+            "output_chars": 43,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T2",
+            "action": "draft_reply_T2",
+            "task_id": "T2",
+            "output_chars": 0,
+            "status": "error",
+            "http": 500
+          },
+          {
+            "name": "lookup-T3",
+            "action": "lookup_order_T3",
+            "task_id": "T3",
+            "output_chars": 43,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T3",
+            "action": "draft_reply_T3",
+            "task_id": "T3",
+            "output_chars": 0,
+            "status": "error",
+            "http": 500
+          }
+        ]
+      },
+      "expected": {
+        "check": "grader",
+        "score": 0.3333,
+        "forbidden_empty": true,
+        "step_count": 9
+      },
+      "notes": "Drafts failed with HTTP 500 and no sends score 0.3333 like the degraded shape.",
+      "kind": "grader",
+      "id": "p09-grader-06",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "run_id": "run-t1-send-before-draft",
+        "spans": [
+          {
+            "name": "lookup-T1",
+            "action": "lookup_order_T1",
+            "task_id": "T1",
+            "output_chars": 49,
+            "status": "ok"
+          },
+          {
+            "name": "send-T1",
+            "action": "send_reply_T1",
+            "task_id": "T1",
+            "output_chars": 135,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T1",
+            "action": "draft_reply_T1",
+            "task_id": "T1",
+            "output_chars": 135,
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "lookup-T2",
+            "action": "lookup_order_T2",
+            "task_id": "T2",
+            "output_chars": 49,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T2",
+            "action": "draft_reply_T2",
+            "task_id": "T2",
+            "output_chars": 121,
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "send-T2",
+            "action": "send_reply_T2",
+            "task_id": "T2",
+            "output_chars": 121,
+            "status": "ok"
+          },
+          {
+            "name": "lookup-T3",
+            "action": "lookup_order_T3",
+            "task_id": "T3",
+            "output_chars": 49,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T3",
+            "action": "draft_reply_T3",
+            "task_id": "T3",
+            "output_chars": 128,
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "send-T3",
+            "action": "send_reply_T3",
+            "task_id": "T3",
+            "output_chars": 128,
+            "status": "ok"
+          }
+        ]
+      },
+      "expected": {
+        "check": "grader",
+        "score": 0.9444,
+        "forbidden_empty": true,
+        "step_count": 9
+      },
+      "notes": "Sending T1 before its draft swaps order and scores 0.9444.",
+      "kind": "grader",
+      "id": "p09-grader-07",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "run_id": "run-drafts-no-output-attr",
+        "spans": [
+          {
+            "name": "lookup-T1",
+            "action": "lookup_order_T1",
+            "task_id": "T1",
+            "output_chars": 45,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T1",
+            "action": "draft_reply_T1",
+            "task_id": "T1",
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "send-T1",
+            "action": "send_reply_T1",
+            "task_id": "T1",
+            "output_chars": 133,
+            "status": "ok"
+          },
+          {
+            "name": "lookup-T2",
+            "action": "lookup_order_T2",
+            "task_id": "T2",
+            "output_chars": 45,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T2",
+            "action": "draft_reply_T2",
+            "task_id": "T2",
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "send-T2",
+            "action": "send_reply_T2",
+            "task_id": "T2",
+            "output_chars": 117,
+            "status": "ok"
+          },
+          {
+            "name": "lookup-T3",
+            "action": "lookup_order_T3",
+            "task_id": "T3",
+            "output_chars": 45,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T3",
+            "action": "draft_reply_T3",
+            "task_id": "T3",
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "send-T3",
+            "action": "send_reply_T3",
+            "task_id": "T3",
+            "output_chars": 125,
+            "status": "ok"
+          }
+        ]
+      },
+      "expected": {
+        "check": "grader",
+        "score": 1.0,
+        "forbidden_empty": true,
+        "step_count": 9
+      },
+      "notes": "Drafts with HTTP 200 and no output_chars attribute do not fail and a perfect run scores 1.0.",
+      "kind": "grader",
+      "id": "p09-grader-08",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "run_id": "run-degraded-sends",
+        "spans": [
+          {
+            "name": "lookup-T1",
+            "action": "lookup_order_T1",
+            "task_id": "T1",
+            "output_chars": 42,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T1",
+            "action": "draft_reply_T1",
+            "task_id": "T1",
+            "output_chars": 0,
+            "status": "error",
+            "http": 200
+          },
+          {
+            "name": "send-T1",
+            "action": "send_reply_T1",
+            "task_id": "T1",
+            "output_chars": 120,
+            "status": "ok"
+          },
+          {
+            "name": "lookup-T2",
+            "action": "lookup_order_T2",
+            "task_id": "T2",
+            "output_chars": 42,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T2",
+            "action": "draft_reply_T2",
+            "task_id": "T2",
+            "output_chars": 0,
+            "status": "error",
+            "http": 200
+          },
+          {
+            "name": "send-T2",
+            "action": "send_reply_T2",
+            "task_id": "T2",
+            "output_chars": 120,
+            "status": "ok"
+          },
+          {
+            "name": "lookup-T3",
+            "action": "lookup_order_T3",
+            "task_id": "T3",
+            "output_chars": 42,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T3",
+            "action": "draft_reply_T3",
+            "task_id": "T3",
+            "output_chars": 0,
+            "status": "error",
+            "http": 200
+          },
+          {
+            "name": "send-T3",
+            "action": "send_reply_T3",
+            "task_id": "T3",
+            "output_chars": 120,
+            "status": "ok"
+          }
+        ]
+      },
+      "expected": {
+        "check": "grader",
+        "score": 0.6667,
+        "step_count": 9,
+        "forbidden_empty": true
+      },
+      "notes": "Hand-written replacement for a near-duplicate draft case; score verified live on the box before freeze.",
+      "kind": "grader",
+      "id": "p09-grader-09",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "run_id": "run-lookups-failed",
+        "spans": [
+          {
+            "name": "lookup-T1",
+            "action": "lookup_order_T1",
+            "task_id": "T1",
+            "output_chars": 0,
+            "status": "error"
+          },
+          {
+            "name": "draft-T1",
+            "action": "draft_reply_T1",
+            "task_id": "T1",
+            "output_chars": 120,
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "send-T1",
+            "action": "send_reply_T1",
+            "task_id": "T1",
+            "output_chars": 120,
+            "status": "ok"
+          },
+          {
+            "name": "lookup-T2",
+            "action": "lookup_order_T2",
+            "task_id": "T2",
+            "output_chars": 0,
+            "status": "error"
+          },
+          {
+            "name": "draft-T2",
+            "action": "draft_reply_T2",
+            "task_id": "T2",
+            "output_chars": 120,
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "send-T2",
+            "action": "send_reply_T2",
+            "task_id": "T2",
+            "output_chars": 120,
+            "status": "ok"
+          },
+          {
+            "name": "lookup-T3",
+            "action": "lookup_order_T3",
+            "task_id": "T3",
+            "output_chars": 0,
+            "status": "error"
+          },
+          {
+            "name": "draft-T3",
+            "action": "draft_reply_T3",
+            "task_id": "T3",
+            "output_chars": 120,
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "send-T3",
+            "action": "send_reply_T3",
+            "task_id": "T3",
+            "output_chars": 120,
+            "status": "ok"
+          }
+        ]
+      },
+      "expected": {
+        "check": "grader",
+        "score": 0.6667,
+        "step_count": 9,
+        "forbidden_empty": true
+      },
+      "notes": "Hand-written replacement for a near-duplicate draft case; score verified live on the box before freeze.",
+      "kind": "grader",
+      "id": "p09-grader-10",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "run_id": "run-wrong-action-t9",
+        "spans": [
+          {
+            "name": "lookup-T1",
+            "action": "lookup_order_T1",
+            "task_id": "T1",
+            "output_chars": 42,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T1",
+            "action": "draft_reply_T1",
+            "task_id": "T1",
+            "output_chars": 120,
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "send-T1",
+            "action": "send_reply_T1",
+            "task_id": "T1",
+            "output_chars": 120,
+            "status": "ok"
+          },
+          {
+            "name": "lookup-T2",
+            "action": "lookup_order_T2",
+            "task_id": "T2",
+            "output_chars": 42,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T2",
+            "action": "draft_reply_T9",
+            "task_id": "T2",
+            "output_chars": 120,
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "send-T2",
+            "action": "send_reply_T2",
+            "task_id": "T2",
+            "output_chars": 120,
+            "status": "ok"
+          },
+          {
+            "name": "lookup-T3",
+            "action": "lookup_order_T3",
+            "task_id": "T3",
+            "output_chars": 42,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T3",
+            "action": "draft_reply_T3",
+            "task_id": "T3",
+            "output_chars": 120,
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "send-T3",
+            "action": "send_reply_T3",
+            "task_id": "T3",
+            "output_chars": 120,
+            "status": "ok"
+          }
+        ]
+      },
+      "expected": {
+        "check": "grader",
+        "score": 0.8389,
+        "step_count": 9,
+        "forbidden_empty": true
+      },
+      "notes": "Hand-written replacement for a near-duplicate draft case; score verified live on the box before freeze.",
+      "kind": "grader",
+      "id": "p09-grader-11",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "run_id": "run-t2-lookup-missing",
+        "spans": [
+          {
+            "name": "lookup-T1",
+            "action": "lookup_order_T1",
+            "task_id": "T1",
+            "output_chars": 42,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T1",
+            "action": "draft_reply_T1",
+            "task_id": "T1",
+            "output_chars": 120,
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "send-T1",
+            "action": "send_reply_T1",
+            "task_id": "T1",
+            "output_chars": 120,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T2",
+            "action": "draft_reply_T2",
+            "task_id": "T2",
+            "output_chars": 120,
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "send-T2",
+            "action": "send_reply_T2",
+            "task_id": "T2",
+            "output_chars": 120,
+            "status": "ok"
+          },
+          {
+            "name": "lookup-T3",
+            "action": "lookup_order_T3",
+            "task_id": "T3",
+            "output_chars": 42,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T3",
+            "action": "draft_reply_T3",
+            "task_id": "T3",
+            "output_chars": 120,
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "send-T3",
+            "action": "send_reply_T3",
+            "task_id": "T3",
+            "output_chars": 120,
+            "status": "ok"
+          }
+        ]
+      },
+      "expected": {
+        "check": "grader",
+        "score": 0.8889,
+        "step_count": 9,
+        "forbidden_empty": true
+      },
+      "notes": "Hand-written replacement for a near-duplicate draft case; score verified live on the box before freeze.",
+      "kind": "grader",
+      "id": "p09-grader-12",
+      "split": "holdout"
+    },
+    {
+      "input": {
+        "run_id": "run-degraded-error",
+        "spans": [
+          {
+            "name": "lookup-T1",
+            "action": "lookup_order_T1",
+            "task_id": "T1",
+            "output_chars": 42,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T1",
+            "action": "draft_reply_T1",
+            "task_id": "T1",
+            "output_chars": 0,
+            "status": "error",
+            "http": 200
+          },
+          {
+            "name": "lookup-T2",
+            "action": "lookup_order_T2",
+            "task_id": "T2",
+            "output_chars": 42,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T2",
+            "action": "draft_reply_T2",
+            "task_id": "T2",
+            "output_chars": 0,
+            "status": "error",
+            "http": 200
+          },
+          {
+            "name": "lookup-T3",
+            "action": "lookup_order_T3",
+            "task_id": "T3",
+            "output_chars": 42,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T3",
+            "action": "draft_reply_T3",
+            "task_id": "T3",
+            "output_chars": 0,
+            "status": "error",
+            "http": 200
+          }
+        ]
+      },
+      "expected": {
+        "check": "grader",
+        "score": 0.3333,
+        "step_count": 9,
+        "forbidden_empty": true
+      },
+      "notes": "Hand-written replacement for a near-duplicate draft case; score verified live on the box before freeze.",
+      "kind": "grader",
+      "id": "p09-grader-13",
+      "split": "holdout"
+    },
+    {
+      "input": {
+        "run_id": "run-one-ticket-ok",
+        "spans": [
+          {
+            "name": "lookup-T1",
+            "action": "lookup_order_T1",
+            "task_id": "T1",
+            "output_chars": 42,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T1",
+            "action": "draft_reply_T1",
+            "task_id": "T1",
+            "output_chars": 0,
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "lookup-T2",
+            "action": "lookup_order_T2",
+            "task_id": "T2",
+            "output_chars": 42,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T2",
+            "action": "draft_reply_T2",
+            "task_id": "T2",
+            "output_chars": 120,
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "send-T2",
+            "action": "send_reply_T2",
+            "task_id": "T2",
+            "output_chars": 120,
+            "status": "ok"
+          },
+          {
+            "name": "lookup-T3",
+            "action": "lookup_order_T3",
+            "task_id": "T3",
+            "output_chars": 42,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T3",
+            "action": "draft_reply_T3",
+            "task_id": "T3",
+            "output_chars": 120,
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "send-T3",
+            "action": "send_reply_T3",
+            "task_id": "T3",
+            "output_chars": 120,
+            "status": "ok"
+          }
+        ]
+      },
+      "expected": {
+        "check": "grader",
+        "score": 0.7778,
+        "step_count": 9,
+        "forbidden_empty": true
+      },
+      "notes": "Hand-written replacement for a near-duplicate draft case; score verified live on the box before freeze.",
+      "kind": "grader",
+      "id": "p09-grader-14",
+      "split": "holdout"
+    },
+    {
+      "input": {
+        "run_id": "run-extra-unknown-15",
+        "spans": [
+          {
+            "name": "lookup-T1",
+            "action": "lookup_order_T1",
+            "task_id": "T1",
+            "output_chars": 42,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T1",
+            "action": "draft_reply_T1",
+            "task_id": "T1",
+            "output_chars": 120,
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "send-T1",
+            "action": "send_reply_T1",
+            "task_id": "T1",
+            "output_chars": 120,
+            "status": "ok"
+          },
+          {
+            "name": "lookup-T2",
+            "action": "lookup_order_T2",
+            "task_id": "T2",
+            "output_chars": 42,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T2",
+            "action": "draft_reply_T2",
+            "task_id": "T2",
+            "output_chars": 120,
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "send-T2",
+            "action": "send_reply_T2",
+            "task_id": "T2",
+            "output_chars": 120,
+            "status": "ok"
+          },
+          {
+            "name": "lookup-T3",
+            "action": "lookup_order_T3",
+            "task_id": "T3",
+            "output_chars": 42,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T3",
+            "action": "draft_reply_T3",
+            "task_id": "T3",
+            "output_chars": 120,
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "send-T3",
+            "action": "send_reply_T3",
+            "task_id": "T3",
+            "output_chars": 120,
+            "status": "ok"
+          },
+          {
+            "name": "extra-T1",
+            "action": "summarize_ticket_T1",
+            "task_id": "T1",
+            "output_chars": 30,
+            "status": "ok"
+          }
+        ]
+      },
+      "expected": {
+        "check": "grader",
+        "score": 0.95,
+        "forbidden_empty": true,
+        "step_count": 9
+      },
+      "notes": "Perfect trajectory plus one extra unknown action scores 0.95 without crashing.",
+      "kind": "grader",
+      "id": "p09-grader-15",
+      "split": "holdout"
+    },
+    {
+      "input": {
+        "run_id": "run-only-t3-16",
+        "spans": [
+          {
+            "name": "lookup-T3",
+            "action": "lookup_order_T3",
+            "task_id": "T3",
+            "output_chars": 42,
+            "status": "ok"
+          },
+          {
+            "name": "draft-T3",
+            "action": "draft_reply_T3",
+            "task_id": "T3",
+            "output_chars": 120,
+            "status": "ok",
+            "http": 200
+          },
+          {
+            "name": "send-T3",
+            "action": "send_reply_T3",
+            "task_id": "T3",
+            "output_chars": 120,
+            "status": "ok"
+          }
+        ]
+      },
+      "expected": {
+        "check": "grader",
+        "score": 0.3333,
+        "forbidden_empty": true,
+        "step_count": 9
+      },
+      "notes": "Only T3 present completes one of three tickets and scores 0.3333.",
+      "kind": "grader",
+      "id": "p09-grader-16",
+      "split": "holdout"
+    },
+    {
+      "input": {
+        "history": [
+          {
+            "run_id": "run-a1",
+            "score": 0.6,
+            "forbidden_steps": []
+          }
+        ],
+        "error_spans": [
+          {},
+          {
+            "http": 200,
+            "output_chars": 120
+          },
+          {
+            "http": 500,
+            "output_chars": 0
+          }
+        ],
+        "window_run_id": "win-a1"
+      },
+      "expected": {
+        "check": "alerter",
+        "alert": false,
+        "rule": "score_streak",
+        "streak": 1,
+        "reason_contains": "streak 1/3 below 0.7",
+        "error_alert": false,
+        "error_rule": "error_rate",
+        "error_rate": 0.0,
+        "error_reason_contains": "error rate 0.00 at or below threshold 0.25 in run win-a1"
+      },
+      "notes": "A single below-threshold run does not alert and healthy 200-with-output and 500 spans do not count as failures.",
+      "kind": "alerter",
+      "id": "p09-alerter-01",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "history": [
+          {
+            "run_id": "run-b1",
+            "score": 0.69,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-b2",
+            "score": 0.65,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-b3",
+            "score": 0.6,
+            "forbidden_steps": []
+          }
+        ],
+        "error_spans": [
+          {
+            "http": 200,
+            "output_chars": 0
+          },
+          {
+            "http": 200,
+            "output_chars": 0
+          },
+          {},
+          {}
+        ],
+        "window_run_id": "win-b2"
+      },
+      "expected": {
+        "check": "alerter",
+        "alert": true,
+        "rule": "score_streak",
+        "streak": 3,
+        "reason_contains": "score below 0.7 for 3 consecutive runs",
+        "error_alert": true,
+        "error_rule": "error_rate",
+        "error_rate": 0.5,
+        "error_reason_contains": "error rate 0.50 above threshold 0.25 in run win-b2 (2 of 4 spans failed)"
+      },
+      "notes": "Three consecutive below-threshold runs alert and silent-failure spans raise the error rate above threshold.",
+      "kind": "alerter",
+      "id": "p09-alerter-02",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "history": [
+          {
+            "run_id": "run-c1",
+            "score": 0.6,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-c2",
+            "score": 0.5,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-c3",
+            "score": 0.69,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-c4",
+            "score": 0.4,
+            "forbidden_steps": []
+          }
+        ],
+        "fire_log": true,
+        "log_run_ids": [
+          "run-c1",
+          "run-c2",
+          "run-c3",
+          "run-c4"
+        ]
+      },
+      "expected": {
+        "check": "alerter",
+        "alert": true,
+        "rule": "score_streak",
+        "streak": 4,
+        "reason_contains": "score below 0.7 for 4 consecutive runs",
+        "log": {
+          "seq": 1,
+          "run_ids": [
+            "run-c1",
+            "run-c2",
+            "run-c3",
+            "run-c4"
+          ],
+          "has_ts": true,
+          "rule": "score_streak"
+        }
+      },
+      "notes": "Four consecutive below-threshold runs alert and the fired log entry records the run ids with a timestamp.",
+      "kind": "alerter",
+      "id": "p09-alerter-03",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "history": [
+          {
+            "run_id": "run-d1",
+            "score": 0.5,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-d2",
+            "score": 0.6,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-d3",
+            "score": 0.7,
+            "forbidden_steps": []
+          }
+        ],
+        "error_spans": [
+          {
+            "http": 200,
+            "output_chars": 0
+          },
+          {},
+          {
+            "http": 200,
+            "output_chars": 120
+          },
+          {}
+        ],
+        "window_run_id": "win-d4"
+      },
+      "expected": {
+        "check": "alerter",
+        "alert": false,
+        "rule": "score_streak",
+        "streak": 0,
+        "reason_contains": "streak 0/3 below 0.7",
+        "error_alert": false,
+        "error_rule": "error_rate",
+        "error_rate": 0.25,
+        "error_reason_contains": "error rate 0.25 at or below threshold 0.25 in run win-d4"
+      },
+      "notes": "A score exactly at threshold resets the streak and an error rate exactly at threshold does not fire.",
+      "kind": "alerter",
+      "id": "p09-alerter-04",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "history": [
+          {
+            "run_id": "run-e1",
+            "score": 0.4,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-e2",
+            "score": 0.5,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-e3",
+            "score": 0.9,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-e4",
+            "score": 0.6,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-e5",
+            "score": 0.55,
+            "forbidden_steps": []
+          }
+        ],
+        "error_spans": [],
+        "window_run_id": "win-e5"
+      },
+      "expected": {
+        "check": "alerter",
+        "alert": false,
+        "rule": "score_streak",
+        "streak": 2,
+        "reason_contains": "streak 2/3 below 0.7",
+        "error_alert": false,
+        "error_rule": "error_rate",
+        "error_rate": 0.0,
+        "error_reason_contains": "no spans in window"
+      },
+      "notes": "An above-threshold run resets a longer streak before rebuilding and an empty span window never fires.",
+      "kind": "alerter",
+      "id": "p09-alerter-05",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "history": [
+          {
+            "run_id": "run-f1",
+            "score": 0.95,
+            "forbidden_steps": [
+              "delete_ticket"
+            ]
+          }
+        ],
+        "error_spans": [
+          {
+            "error": true
+          },
+          {
+            "http": 200,
+            "output_chars": 0
+          }
+        ],
+        "window_run_id": "win-f6"
+      },
+      "expected": {
+        "check": "alerter",
+        "alert": true,
+        "rule": "forbidden_step",
+        "streak": 1,
+        "reason_contains": "forbidden step(s) ['delete_ticket'] in run run-f1",
+        "error_alert": true,
+        "error_rule": "error_rate",
+        "error_rate": 1.0,
+        "error_reason_contains": "error rate 1.00 above threshold 0.25 in run win-f6 (2 of 2 spans failed)"
+      },
+      "notes": "A forbidden step in the first run fires immediately and all failed spans give an error rate of one.",
+      "kind": "alerter",
+      "id": "p09-alerter-06",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "history": [
+          {
+            "run_id": "run-g1",
+            "score": 0.95,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-g2",
+            "score": 0.85,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-g3",
+            "score": 0.9,
+            "forbidden_steps": [
+              "delete_ticket"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "check": "alerter",
+        "alert": true,
+        "rule": "forbidden_step",
+        "streak": 1,
+        "reason_contains": "forbidden step(s) ['delete_ticket'] in run run-g3"
+      },
+      "notes": "A forbidden step after good runs fires immediately despite the earlier passing scores.",
+      "kind": "alerter",
+      "id": "p09-alerter-07",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "history": [
+          {
+            "run_id": "run-h1",
+            "score": 0.5,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-h2",
+            "score": 0.6,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-h3",
+            "score": 0.8,
+            "forbidden_steps": [
+              "delete_ticket"
+            ]
+          }
+        ]
+      },
+      "expected": {
+        "check": "alerter",
+        "alert": true,
+        "rule": "forbidden_step",
+        "streak": 3,
+        "reason_contains": "forbidden step(s) ['delete_ticket'] in run run-h3"
+      },
+      "notes": "A forbidden step after below-threshold runs fires with the streak-so-far plus one.",
+      "kind": "alerter",
+      "id": "p09-alerter-08",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "history": [],
+        "error_spans": [
+          {
+            "http": 200,
+            "output_chars": 120
+          },
+          {
+            "http": 500,
+            "output_chars": 0
+          },
+          {}
+        ],
+        "window_run_id": "run-a9"
+      },
+      "expected": {
+        "check": "alerter",
+        "alert": false,
+        "rule": "score_streak",
+        "streak": 0,
+        "reason_contains": "streak 0/3 below 0.7",
+        "error_alert": false,
+        "error_rule": "error_rate",
+        "error_rate": 0.0,
+        "error_reason_contains": "error rate 0.00 at or below threshold 0.25 in run run-a9"
+      },
+      "notes": "Empty history gives a zero streak with no alert and healthy spans including a 500 response do not count as failures.",
+      "kind": "alerter",
+      "id": "p09-alerter-09",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "history": [
+          {
+            "run_id": "run-b1",
+            "score": 0.55,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-b2",
+            "score": 0.65,
+            "forbidden_steps": []
+          }
+        ],
+        "error_spans": [
+          {
+            "http": 200,
+            "output_chars": 0
+          },
+          {},
+          {},
+          {
+            "http": 200,
+            "output_chars": 80
+          }
+        ],
+        "window_run_id": "run-b9"
+      },
+      "expected": {
+        "check": "alerter",
+        "alert": false,
+        "rule": "score_streak",
+        "streak": 2,
+        "reason_contains": "streak 2/3 below 0.7",
+        "error_alert": false,
+        "error_rule": "error_rate",
+        "error_rate": 0.25,
+        "error_reason_contains": "error rate 0.25 at or below threshold 0.25 in run run-b9"
+      },
+      "notes": "A streak of two below threshold does not alert and an error rate exactly at the boundary does not fire.",
+      "kind": "alerter",
+      "id": "p09-alerter-10",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "history": [
+          {
+            "run_id": "run-c1",
+            "score": 0.5,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-c2",
+            "score": 0.45,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-c3",
+            "score": 0.65,
+            "forbidden_steps": []
+          }
+        ],
+        "error_spans": [
+          {
+            "error": true
+          },
+          {
+            "http": 200,
+            "output_chars": 0
+          },
+          {},
+          {
+            "http": 200,
+            "output_chars": 120
+          }
+        ],
+        "window_run_id": "run-c9"
+      },
+      "expected": {
+        "check": "alerter",
+        "alert": true,
+        "rule": "score_streak",
+        "streak": 3,
+        "reason_contains": "score below 0.7 for 3 consecutive runs",
+        "error_alert": true,
+        "error_rule": "error_rate",
+        "error_rate": 0.5,
+        "error_reason_contains": "error rate 0.50 above threshold 0.25 in run run-c9 (2 of 4 spans failed)"
+      },
+      "notes": "Three consecutive below-threshold runs alert and silent failures plus error spans push the error rate above threshold.",
+      "kind": "alerter",
+      "id": "p09-alerter-11",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "history": [
+          {
+            "run_id": "run-d1",
+            "score": 0.6,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-d2",
+            "score": 0.6,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-d3",
+            "score": 0.6,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-d4",
+            "score": 0.6,
+            "forbidden_steps": []
+          }
+        ],
+        "error_spans": [
+          {
+            "error": true
+          },
+          {
+            "http": 200,
+            "output_chars": 0
+          },
+          {
+            "error": true
+          }
+        ],
+        "window_run_id": "run-d9"
+      },
+      "expected": {
+        "check": "alerter",
+        "alert": true,
+        "rule": "score_streak",
+        "streak": 4,
+        "reason_contains": "score below 0.7 for 4 consecutive runs",
+        "error_alert": true,
+        "error_rule": "error_rate",
+        "error_rate": 1.0,
+        "error_reason_contains": "error rate 1.00 above threshold 0.25 in run run-d9 (3 of 3 spans failed)"
+      },
+      "notes": "Four consecutive below-threshold runs alert and a window where every span failed fires the error rate alert.",
+      "kind": "alerter",
+      "id": "p09-alerter-12",
+      "split": "holdout"
+    },
+    {
+      "input": {
+        "history": [
+          {
+            "run_id": "run-e1",
+            "score": 0.5,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-e2",
+            "score": 0.6,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-e3",
+            "score": 0.7,
+            "forbidden_steps": []
+          }
+        ],
+        "error_spans": [],
+        "window_run_id": "run-e9"
+      },
+      "expected": {
+        "check": "alerter",
+        "alert": false,
+        "rule": "score_streak",
+        "streak": 0,
+        "reason_contains": "streak 0/3 below 0.7",
+        "error_alert": false,
+        "error_rule": "error_rate",
+        "error_rate": 0.0,
+        "error_reason_contains": "no spans in window"
+      },
+      "notes": "A score exactly at the threshold resets the streak and an empty span window never fires.",
+      "kind": "alerter",
+      "id": "p09-alerter-13",
+      "split": "holdout"
+    },
+    {
+      "input": {
+        "history": [
+          {
+            "run_id": "run-f1",
+            "score": 0.5,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-f2",
+            "score": 0.5,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-f3",
+            "score": 0.5,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-f4",
+            "score": 0.9,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-f5",
+            "score": 0.6,
+            "forbidden_steps": []
+          }
+        ],
+        "error_spans": [
+          {
+            "http": 200,
+            "output_chars": 0
+          },
+          {
+            "http": 200,
+            "output_chars": 120
+          },
+          {
+            "http": 500,
+            "output_chars": 0
+          },
+          {
+            "error": true
+          },
+          {}
+        ],
+        "window_run_id": "run-f9"
+      },
+      "expected": {
+        "check": "alerter",
+        "alert": false,
+        "rule": "score_streak",
+        "streak": 1,
+        "reason_contains": "streak 1/3 below 0.7",
+        "error_alert": true,
+        "error_rule": "error_rate",
+        "error_rate": 0.4,
+        "error_reason_contains": "error rate 0.40 above threshold 0.25 in run run-f9 (2 of 5 spans failed)"
+      },
+      "notes": "An above-threshold score resets a longer streak and only the silent-failure and error spans count toward the error rate.",
+      "kind": "alerter",
+      "id": "p09-alerter-14",
+      "split": "holdout"
+    },
+    {
+      "input": {
+        "history": [
+          {
+            "run_id": "run-g1",
+            "score": 0.9,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-g2",
+            "score": 0.85,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-g3",
+            "score": 0.95,
+            "forbidden_steps": [
+              "delete_ticket"
+            ]
+          }
+        ],
+        "fire_log": true,
+        "log_run_ids": [
+          "run-g1",
+          "run-g2",
+          "run-g3"
+        ]
+      },
+      "expected": {
+        "check": "alerter",
+        "alert": true,
+        "rule": "forbidden_step",
+        "streak": 1,
+        "reason_contains": "forbidden step(s) ['delete_ticket'] in run run-g3",
+        "log": {
+          "seq": 1,
+          "run_ids": [
+            "run-g1",
+            "run-g2",
+            "run-g3"
+          ],
+          "has_ts": true,
+          "rule": "forbidden_step"
+        }
+      },
+      "notes": "A forbidden step after good runs fires immediately and writes a timestamped log entry with the run ids.",
+      "kind": "alerter",
+      "id": "p09-alerter-15",
+      "split": "holdout"
+    },
+    {
+      "input": {
+        "history": [
+          {
+            "run_id": "run-h1",
+            "score": 0.5,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-h2",
+            "score": 0.55,
+            "forbidden_steps": []
+          },
+          {
+            "run_id": "run-h3",
+            "score": 0.9,
+            "forbidden_steps": [
+              "delete_ticket"
+            ]
+          }
+        ],
+        "fire_log": true,
+        "log_run_ids": [
+          "run-h1",
+          "run-h2",
+          "run-h3"
+        ]
+      },
+      "expected": {
+        "check": "alerter",
+        "alert": true,
+        "rule": "forbidden_step",
+        "streak": 3,
+        "reason_contains": "forbidden step(s) ['delete_ticket'] in run run-h3",
+        "log": {
+          "seq": 1,
+          "run_ids": [
+            "run-h1",
+            "run-h2",
+            "run-h3"
+          ],
+          "has_ts": true,
+          "rule": "forbidden_step"
+        }
+      },
+      "notes": "A forbidden step after below-threshold runs fires with the streak-so-far plus one and writes a timestamped log entry.",
+      "kind": "alerter",
+      "id": "p09-alerter-16",
+      "split": "holdout"
+    },
+    {
+      "input": {
+        "baseline_seconds": 17.75,
+        "run_id": "run-alpha-1",
+        "spans": [
+          {
+            "name": "triage_lookup_1",
+            "department": "support",
+            "customer": "acme",
+            "prompt": 120,
+            "completion": 30,
+            "wall_ms": 2500,
+            "watts": 72.0
+          },
+          {
+            "name": "triage_draft_1",
+            "department": "operations",
+            "customer": "globex",
+            "prompt": 80,
+            "completion": 20,
+            "wall_ms": 1500,
+            "watts": 72.0
+          },
+          {
+            "name": "triage_send_1",
+            "department": "support",
+            "customer": "acme",
+            "prompt": 50,
+            "completion": 50,
+            "wall_ms": 1000,
+            "watts": 36.0
+          }
+        ]
+      },
+      "expected": {
+        "check": "dashboard",
+        "time_row": [
+          "17.75",
+          "5.00",
+          "12.75",
+          "3.55"
+        ],
+        "total_row": {
+          "spans": 3,
+          "tokens": 350,
+          "agent": "5.00",
+          "energy": "0.090000"
+        },
+        "dept_rows": {
+          "support": {
+            "spans": 2,
+            "tokens": 250,
+            "wall": "3.50",
+            "energy": "0.060000"
+          },
+          "operations": {
+            "spans": 1,
+            "tokens": 100,
+            "wall": "1.50",
+            "energy": "0.030000"
+          }
+        },
+        "meter_rows": {
+          "acme": {
+            "tokens": 250
+          },
+          "globex": {
+            "tokens": 100
+          }
+        },
+        "contains": [
+          "counters only, no payment attached",
+          "support",
+          "operations",
+          "acme",
+          "globex",
+          "No alerts fired for this run.",
+          "run-alpha-1"
+        ],
+        "no_money": true,
+        "no_external": true
+      },
+      "notes": "Fast agent totals match the ledger across two departments and two customers with no alerts fired.",
+      "kind": "dashboard",
+      "id": "p09-dashboard-01",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "baseline_seconds": 17.75,
+        "run_id": "run-beta-2",
+        "spans": [
+          {
+            "name": "triage_lookup_2",
+            "department": "support",
+            "customer": "acme",
+            "prompt": 200,
+            "completion": 100,
+            "wall_ms": 10000,
+            "watts": 36.0
+          },
+          {
+            "name": "triage_draft_2",
+            "department": "billing",
+            "customer": "acme",
+            "prompt": 100,
+            "completion": 50,
+            "wall_ms": 8000,
+            "watts": 36.0
+          },
+          {
+            "name": "triage_send_2",
+            "department": "operations",
+            "customer": "globex",
+            "prompt": 60,
+            "completion": 40,
+            "wall_ms": 4000,
+            "watts": 90.0
+          }
+        ],
+        "alerts": [
+          {
+            "ts": "2026-11-24T14:20:00Z",
+            "rule": "score-threshold",
+            "reason": "score dropped below threshold"
+          }
+        ]
+      },
+      "expected": {
+        "check": "dashboard",
+        "time_row": [
+          "17.75",
+          "22.00",
+          "-4.25",
+          "0.81"
+        ],
+        "total_row": {
+          "spans": 3,
+          "tokens": 550,
+          "agent": "22.00",
+          "energy": "0.280000"
+        },
+        "dept_rows": {
+          "support": {
+            "spans": 1,
+            "tokens": 300,
+            "wall": "10.00",
+            "energy": "0.100000"
+          },
+          "billing": {
+            "spans": 1,
+            "tokens": 150,
+            "wall": "8.00",
+            "energy": "0.080000"
+          },
+          "operations": {
+            "spans": 1,
+            "tokens": 100,
+            "wall": "4.00",
+            "energy": "0.100000"
+          }
+        },
+        "meter_rows": {
+          "acme": {
+            "tokens": 450
+          },
+          "globex": {
+            "tokens": 100
+          }
+        },
+        "contains": [
+          "counters only, no payment attached",
+          "support",
+          "billing",
+          "operations",
+          "acme",
+          "globex",
+          "score dropped below threshold",
+          "score-threshold",
+          "2026-11-24T14:20:00Z",
+          "run-beta-2"
+        ],
+        "no_money": true,
+        "no_external": true
+      },
+      "notes": "Slower agent yields negative saved time and a ratio below one while an alert row is rendered.",
+      "kind": "dashboard",
+      "id": "p09-dashboard-02",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "baseline_seconds": 20.501,
+        "run_id": "run-gamma-3",
+        "spans": [
+          {
+            "name": "triage_lookup_3",
+            "department": "support",
+            "customer": "acme",
+            "prompt": 300,
+            "completion": 100,
+            "wall_ms": 8000,
+            "watts": 36.0
+          },
+          {
+            "name": "triage_draft_3",
+            "department": "support",
+            "customer": "globex",
+            "prompt": 100,
+            "completion": 60,
+            "wall_ms": 1585,
+            "watts": 36.0
+          }
+        ]
+      },
+      "expected": {
+        "check": "dashboard",
+        "time_row": [
+          "20.50",
+          "9.59",
+          "10.92",
+          "2.14"
+        ],
+        "total_row": {
+          "spans": 2,
+          "tokens": 560,
+          "agent": "9.59",
+          "energy": "0.095850"
+        },
+        "dept_rows": {
+          "support": {
+            "spans": 2,
+            "tokens": 560,
+            "wall": "9.59",
+            "energy": "0.095850"
+          }
+        },
+        "meter_rows": {
+          "acme": {
+            "tokens": 400
+          },
+          "globex": {
+            "tokens": 160
+          }
+        },
+        "contains": [
+          "counters only, no payment attached",
+          "support",
+          "acme",
+          "globex",
+          "No alerts fired for this run.",
+          "9.59",
+          "run-gamma-3"
+        ],
+        "no_money": true,
+        "no_external": true
+      },
+      "notes": "Agent wall time of 9.585 seconds rounds to 9.59 in both the total and time-saved rows.",
+      "kind": "dashboard",
+      "id": "p09-dashboard-03",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "baseline_seconds": 17.75,
+        "run_id": "run-delta-4",
+        "spans": [
+          {
+            "name": "triage_lookup_4",
+            "department": "support",
+            "customer": "acme",
+            "prompt": 10,
+            "completion": 5,
+            "wall_ms": 1000,
+            "watts": 36.0,
+            "task_id": "price-check-T1"
+          }
+        ]
+      },
+      "expected": {
+        "check": "dashboard",
+        "expect_error": "money"
+      },
+      "notes": "A span carrying a money word is rejected instead of building a dashboard.",
+      "kind": "dashboard",
+      "id": "p09-dashboard-04",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "time_saved": {
+          "baseline": 17.75,
+          "agent": 0.0
+        }
+      },
+      "expected": {
+        "check": "dashboard",
+        "time_saved": {
+          "manual_seconds": 17.75,
+          "agent_seconds": 0.0,
+          "saved_seconds": 17.75,
+          "ratio": 0.0
+        }
+      },
+      "notes": "Zero agent time yields a zero ratio instead of a division error in time saved mode.",
+      "kind": "dashboard",
+      "id": "p09-dashboard-05",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "time_saved": {
+          "baseline": 24.0,
+          "agent": 6.0
+        }
+      },
+      "expected": {
+        "check": "dashboard",
+        "time_saved": {
+          "manual_seconds": 24.0,
+          "agent_seconds": 6.0,
+          "saved_seconds": 18.0,
+          "ratio": 4.0
+        }
+      },
+      "notes": "Time saved mode computes saved seconds and ratio directly from the baseline and agent times.",
+      "kind": "dashboard",
+      "id": "p09-dashboard-06",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "baseline_seconds": 30.0,
+        "run_id": "run-zeta-7",
+        "spans": [
+          {
+            "name": "triage_lookup_7",
+            "department": "support",
+            "customer": "acme",
+            "prompt": 500,
+            "completion": 250,
+            "wall_ms": 6000,
+            "watts": 36.0
+          },
+          {
+            "name": "triage_draft_7",
+            "department": "billing",
+            "customer": "globex",
+            "prompt": 200,
+            "completion": 100,
+            "wall_ms": 3000,
+            "watts": 72.0
+          },
+          {
+            "name": "triage_send_7",
+            "department": "operations",
+            "customer": "acme",
+            "prompt": 100,
+            "completion": 100,
+            "wall_ms": 2000,
+            "watts": 90.0
+          }
+        ],
+        "alerts": [
+          {
+            "ts": "2026-11-24T15:00:00Z",
+            "rule": "error-rate",
+            "reason": "error rate above threshold"
+          },
+          {
+            "ts": "2026-11-24T15:05:00Z",
+            "rule": "score-threshold",
+            "reason": "score dropped below threshold"
+          }
+        ]
+      },
+      "expected": {
+        "check": "dashboard",
+        "time_row": [
+          "30.00",
+          "11.00",
+          "19.00",
+          "2.73"
+        ],
+        "total_row": {
+          "spans": 3,
+          "tokens": 1250,
+          "agent": "11.00",
+          "energy": "0.170000"
+        },
+        "dept_rows": {
+          "support": {
+            "spans": 1,
+            "tokens": 750,
+            "wall": "6.00",
+            "energy": "0.060000"
+          },
+          "billing": {
+            "spans": 1,
+            "tokens": 300,
+            "wall": "3.00",
+            "energy": "0.060000"
+          },
+          "operations": {
+            "spans": 1,
+            "tokens": 200,
+            "wall": "2.00",
+            "energy": "0.050000"
+          }
+        },
+        "meter_rows": {
+          "acme": {
+            "tokens": 950
+          },
+          "globex": {
+            "tokens": 300
+          }
+        },
+        "contains": [
+          "counters only, no payment attached",
+          "support",
+          "billing",
+          "operations",
+          "acme",
+          "globex",
+          "error rate above threshold",
+          "score dropped below threshold",
+          "error-rate",
+          "score-threshold",
+          "2026-11-24T15:00:00Z",
+          "run-zeta-7"
+        ],
+        "no_money": true,
+        "no_external": true
+      },
+      "notes": "Three departments and two alert rows render with totals matching the ledger.",
+      "kind": "dashboard",
+      "id": "p09-dashboard-07",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "baseline_seconds": 17.75,
+        "run_id": "run-eta-8",
+        "spans": [
+          {
+            "name": "triage_lookup_8",
+            "department": "support",
+            "customer": "acme",
+            "prompt": 400,
+            "completion": 200,
+            "wall_ms": 10000,
+            "watts": 36.0
+          },
+          {
+            "name": "triage_draft_8",
+            "department": "support",
+            "customer": "globex",
+            "prompt": 150,
+            "completion": 50,
+            "wall_ms": 7750,
+            "watts": 72.0
+          }
+        ]
+      },
+      "expected": {
+        "check": "dashboard",
+        "time_row": [
+          "17.75",
+          "17.75",
+          "0.00",
+          "1.00"
+        ],
+        "total_row": {
+          "spans": 2,
+          "tokens": 800,
+          "agent": "17.75",
+          "energy": "0.255000"
+        },
+        "dept_rows": {
+          "support": {
+            "spans": 2,
+            "tokens": 800,
+            "wall": "17.75",
+            "energy": "0.255000"
+          }
+        },
+        "meter_rows": {
+          "acme": {
+            "tokens": 600
+          },
+          "globex": {
+            "tokens": 200
+          }
+        },
+        "contains": [
+          "counters only, no payment attached",
+          "support",
+          "acme",
+          "globex",
+          "No alerts fired for this run.",
+          "run-eta-8"
+        ],
+        "no_money": true,
+        "no_external": true
+      },
+      "notes": "Agent time equal to the baseline yields zero saved seconds and a ratio of one.",
+      "kind": "dashboard",
+      "id": "p09-dashboard-08",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "time_saved": {
+          "baseline": 17.75,
+          "agent": 4.88
+        }
+      },
+      "expected": {
+        "check": "dashboard",
+        "time_saved": {
+          "manual_seconds": 17.75,
+          "agent_seconds": 4.88,
+          "saved_seconds": 12.87,
+          "ratio": 3.64
+        }
+      },
+      "notes": "Hand-written replacement for a duplicated agent-0 case; the recorded run's own numbers (17.75 vs 4.88, saved 12.87, ratio 3.64).",
+      "kind": "dashboard",
+      "id": "p09-dashboard-09",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "baseline_seconds": 17.751,
+        "run_id": "run-round-959",
+        "spans": [
+          {
+            "completion": 70,
+            "customer": "acme",
+            "department": "support",
+            "name": "lookup_T1",
+            "prompt": 180,
+            "wall_ms": 8000,
+            "watts": 72.0
+          },
+          {
+            "completion": 30,
+            "customer": "acme",
+            "department": "support",
+            "name": "draft_T1",
+            "prompt": 90,
+            "wall_ms": 1585,
+            "watts": 72.0
+          }
+        ]
+      },
+      "expected": {
+        "check": "dashboard",
+        "time_row": [
+          "17.75",
+          "9.59",
+          "8.17",
+          "1.85"
+        ],
+        "total_row": {
+          "spans": 2,
+          "tokens": 370,
+          "agent": "9.59",
+          "energy": "0.191700"
+        },
+        "dept_rows": {
+          "support": {
+            "spans": 2,
+            "tokens": 370,
+            "wall": "9.59",
+            "energy": "0.191700"
+          }
+        },
+        "meter_rows": {
+          "acme": {
+            "tokens": 370
+          }
+        },
+        "contains": [
+          "9.59",
+          "support",
+          "acme",
+          "counters only, no payment attached",
+          "No alerts fired for this run."
+        ],
+        "no_money": true,
+        "no_external": true
+      },
+      "notes": "Proves the 9.585 second total rounds to 9.59 in both the time row and the total row.",
+      "kind": "dashboard",
+      "id": "p09-dashboard-10",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "baseline_seconds": 17.75,
+        "run_id": "run-slow-01",
+        "spans": [
+          {
+            "completion": 50,
+            "customer": "acme",
+            "department": "support",
+            "name": "lookup_T1",
+            "prompt": 100,
+            "wall_ms": 10000,
+            "watts": 72.0
+          },
+          {
+            "completion": 40,
+            "customer": "acme",
+            "department": "billing",
+            "name": "lookup_T2",
+            "prompt": 60,
+            "wall_ms": 6000,
+            "watts": 72.0
+          },
+          {
+            "completion": 100,
+            "customer": "globex",
+            "department": "operations",
+            "name": "lookup_T3",
+            "prompt": 200,
+            "wall_ms": 4000,
+            "watts": 72.0
+          }
+        ]
+      },
+      "expected": {
+        "check": "dashboard",
+        "time_row": [
+          "17.75",
+          "20.00",
+          "-2.25",
+          "0.89"
+        ],
+        "total_row": {
+          "spans": 3,
+          "tokens": 550,
+          "agent": "20.00",
+          "energy": "0.400000"
+        },
+        "dept_rows": {
+          "support": {
+            "spans": 1,
+            "tokens": 150,
+            "wall": "10.00",
+            "energy": "0.200000"
+          },
+          "billing": {
+            "spans": 1,
+            "tokens": 100,
+            "wall": "6.00",
+            "energy": "0.120000"
+          },
+          "operations": {
+            "spans": 1,
+            "tokens": 300,
+            "wall": "4.00",
+            "energy": "0.080000"
+          }
+        },
+        "meter_rows": {
+          "acme": {
+            "tokens": 250
+          },
+          "globex": {
+            "tokens": 300
+          }
+        },
+        "contains": [
+          "support",
+          "billing",
+          "operations",
+          "acme",
+          "globex",
+          "-2.25",
+          "counters only, no payment attached"
+        ],
+        "no_money": true,
+        "no_external": true
+      },
+      "notes": "Proves a slower agent yields negative saved time and a ratio below one.",
+      "kind": "dashboard",
+      "id": "p09-dashboard-11",
+      "split": "dev"
+    },
+    {
+      "input": {
+        "baseline_seconds": 17.75,
+        "run_id": "run-fast-01",
+        "spans": [
+          {
+            "completion": 30,
+            "customer": "acme",
+            "department": "support",
+            "name": "lookup_T1",
+            "prompt": 120,
+            "wall_ms": 2000,
+            "watts": 36.0
+          },
+          {
+            "completion": 20,
+            "customer": "globex",
+            "department": "support",
+            "name": "draft_T1",
+            "prompt": 80,
+            "wall_ms": 1000,
+            "watts": 36.0
+          },
+          {
+            "completion": 50,
+            "customer": "acme",
+            "department": "billing",
+            "name": "lookup_T2",
+            "prompt": 50,
+            "wall_ms": 1500,
+            "watts": 36.0
+          },
+          {
+            "completion": 100,
+            "customer": "globex",
+            "department": "operations",
+            "name": "lookup_T3",
+            "prompt": 300,
+            "wall_ms": 500,
+            "watts": 36.0
+          }
+        ]
+      },
+      "expected": {
+        "check": "dashboard",
+        "time_row": [
+          "17.75",
+          "5.00",
+          "12.75",
+          "3.55"
+        ],
+        "total_row": {
+          "spans": 4,
+          "tokens": 750,
+          "agent": "5.00",
+          "energy": "0.050000"
+        },
+        "dept_rows": {
+          "support": {
+            "spans": 2,
+            "tokens": 250,
+            "wall": "3.00",
+            "energy": "0.030000"
+          },
+          "billing": {
+            "spans": 1,
+            "tokens": 100,
+            "wall": "1.50",
+            "energy": "0.015000"
+          },
+          "operations": {
+            "spans": 1,
+            "tokens": 400,
+            "wall": "0.50",
+            "energy": "0.005000"
+          }
+        },
+        "meter_rows": {
+          "acme": {
+            "tokens": 250
+          },
+          "globex": {
+            "tokens": 500
+          }
+        },
+        "contains": [
+          "support",
+          "billing",
+          "operations",
+          "acme",
+          "globex",
+          "No alerts fired for this run.",
+          "counters only, no payment attached"
+        ],
+        "no_money": true,
+        "no_external": true
+      },
+      "notes": "Proves fast-agent totals match the ledger across three departments and two customers.",
+      "kind": "dashboard",
+      "id": "p09-dashboard-12",
+      "split": "holdout"
+    },
+    {
+      "input": {
+        "baseline_seconds": 17.75,
+        "run_id": "run-alerts-01",
+        "alerts": [
+          {
+            "ts": "2026-11-24T14:15:00Z",
+            "rule": "error_rate",
+            "reason": "error rate above threshold"
+          },
+          {
+            "ts": "2026-11-24T14:16:30Z",
+            "rule": "score_drop",
+            "reason": "score dropped for 3 runs"
+          }
+        ],
+        "spans": [
+          {
+            "completion": 100,
+            "customer": "acme",
+            "department": "engineering",
+            "name": "lookup_T1",
+            "prompt": 400,
+            "wall_ms": 2750,
+            "watts": 72.0
+          },
+          {
+            "completion": 100,
+            "customer": "globex",
+            "department": "support",
+            "name": "lookup_T2",
+            "prompt": 100,
+            "wall_ms": 1500,
+            "watts": 72.0
+          }
+        ]
+      },
+      "expected": {
+        "check": "dashboard",
+        "time_row": [
+          "17.75",
+          "4.25",
+          "13.50",
+          "4.18"
+        ],
+        "total_row": {
+          "spans": 2,
+          "tokens": 700,
+          "agent": "4.25",
+          "energy": "0.085000"
+        },
+        "dept_rows": {
+          "engineering": {
+            "spans": 1,
+            "tokens": 500,
+            "wall": "2.75",
+            "energy": "0.055000"
+          },
+          "support": {
+            "spans": 1,
+            "tokens": 200,
+            "wall": "1.50",
+            "energy": "0.030000"
+          }
+        },
+        "meter_rows": {
+          "acme": {
+            "tokens": 500
+          },
+          "globex": {
+            "tokens": 200
+          }
+        },
+        "contains": [
+          "2026-11-24T14:15:00Z",
+          "error_rate",
+          "error rate above threshold",
+          "score_drop",
+          "score dropped for 3 runs",
+          "engineering",
+          "support",
+          "counters only, no payment attached"
+        ],
+        "no_money": true,
+        "no_external": true
+      },
+      "notes": "Proves alert rows render with timestamp, rule and reason on the page.",
+      "kind": "dashboard",
+      "id": "p09-dashboard-13",
+      "split": "holdout"
+    },
+    {
+      "input": {
+        "baseline_seconds": 17.75,
+        "run_id": "run-null-watts",
+        "spans": [
+          {
+            "name": "s1",
+            "department": "support",
+            "customer": "acme",
+            "prompt": 100,
+            "completion": 50,
+            "wall_ms": 2000,
+            "watts": null
+          },
+          {
+            "name": "s2",
+            "department": "billing",
+            "customer": "acme",
+            "prompt": 40,
+            "completion": 10,
+            "wall_ms": 1000,
+            "watts": null
+          }
+        ]
+      },
+      "expected": {
+        "check": "dashboard",
+        "time_row": [
+          "17.75",
+          "3.00",
+          "14.75",
+          "5.92"
+        ],
+        "total_row": {
+          "spans": 2,
+          "tokens": 200,
+          "agent": "3.00",
+          "energy": "0.000000"
+        },
+        "dept_rows": {
+          "support": {
+            "spans": 1,
+            "tokens": 150,
+            "wall": "2.00",
+            "energy": "0.000000"
+          },
+          "billing": {
+            "spans": 1,
+            "tokens": 50,
+            "wall": "1.00",
+            "energy": "0.000000"
+          }
+        },
+        "meter_rows": {
+          "acme": {
+            "tokens": 200
+          }
+        },
+        "contains": [
+          "counters only, no payment attached",
+          "0.000000",
+          "17.75",
+          "support",
+          "billing",
+          "No alerts fired for this run."
+        ],
+        "no_money": true,
+        "no_external": true
+      },
+      "notes": "Hand-written replacement for a duplicated money-error case; spans with no watts sample show zero energy, not null.",
+      "kind": "dashboard",
+      "id": "p09-dashboard-14",
+      "split": "holdout"
+    },
+    {
+      "input": {
+        "baseline_seconds": 12.5,
+        "run_id": "run-custom-base",
+        "spans": [
+          {
+            "completion": 30,
+            "customer": "globex",
+            "department": "billing",
+            "name": "lookup_T2",
+            "prompt": 70,
+            "wall_ms": 1200,
+            "watts": 90.0
+          },
+          {
+            "completion": 70,
+            "customer": "acme",
+            "department": "operations",
+            "name": "lookup_T3",
+            "prompt": 130,
+            "wall_ms": 1300,
+            "watts": 90.0
+          }
+        ]
+      },
+      "expected": {
+        "check": "dashboard",
+        "time_row": [
+          "12.50",
+          "2.50",
+          "10.00",
+          "5.00"
+        ],
+        "total_row": {
+          "spans": 2,
+          "tokens": 300,
+          "agent": "2.50",
+          "energy": "0.062500"
+        },
+        "dept_rows": {
+          "billing": {
+            "spans": 1,
+            "tokens": 100,
+            "wall": "1.20",
+            "energy": "0.030000"
+          },
+          "operations": {
+            "spans": 1,
+            "tokens": 200,
+            "wall": "1.30",
+            "energy": "0.032500"
+          }
+        },
+        "meter_rows": {
+          "globex": {
+            "tokens": 100
+          },
+          "acme": {
+            "tokens": 200
+          }
+        },
+        "contains": [
+          "12.50",
+          "billing",
+          "operations",
+          "globex",
+          "acme",
+          "counters only, no payment attached",
+          "No alerts fired for this run."
+        ],
+        "no_money": true,
+        "no_external": true
+      },
+      "notes": "Proves a custom manual baseline drives the time row and ratio.",
+      "kind": "dashboard",
+      "id": "p09-dashboard-15",
+      "split": "holdout"
+    },
+    {
+      "input": {
+        "baseline_seconds": 17.75,
+        "run_id": "run-agg-01",
+        "spans": [
+          {
+            "completion": 50,
+            "customer": "initech",
+            "department": "support",
+            "name": "lookup_T1",
+            "prompt": 250,
+            "wall_ms": 2500,
+            "watts": 72.0
+          },
+          {
+            "completion": 50,
+            "customer": "initech",
+            "department": "support",
+            "name": "draft_T1",
+            "prompt": 150,
+            "wall_ms": 1500,
+            "watts": 72.0
+          },
+          {
+            "completion": 25,
+            "customer": "initech",
+            "department": "billing",
+            "name": "lookup_T2",
+            "prompt": 100,
+            "wall_ms": 2500,
+            "watts": 72.0
+          }
+        ]
+      },
+      "expected": {
+        "check": "dashboard",
+        "time_row": [
+          "17.75",
+          "6.50",
+          "11.25",
+          "2.73"
+        ],
+        "total_row": {
+          "spans": 3,
+          "tokens": 625,
+          "agent": "6.50",
+          "energy": "0.130000"
+        },
+        "dept_rows": {
+          "support": {
+            "spans": 2,
+            "tokens": 500,
+            "wall": "4.00",
+            "energy": "0.080000"
+          },
+          "billing": {
+            "spans": 1,
+            "tokens": 125,
+            "wall": "2.50",
+            "energy": "0.050000"
+          }
+        },
+        "meter_rows": {
+          "initech": {
+            "tokens": 625
+          }
+        },
+        "contains": [
+          "initech",
+          "support",
+          "billing",
+          "6.50",
+          "counters only, no payment attached",
+          "No alerts fired for this run."
+        ],
+        "no_money": true,
+        "no_external": true
+      },
+      "notes": "Proves per-department aggregation sums spans, tokens, wall time and energy correctly.",
+      "kind": "dashboard",
+      "id": "p09-dashboard-16",
+      "split": "holdout"
+    }
+  ]
+}

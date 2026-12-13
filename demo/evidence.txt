@@ -1,0 +1,11 @@
+Recorded agent run run-2026-11-24-001
+Model: gemma3:4b-it-q8_0
+Spans: 10 (1 parent, 9 ticket steps)
+Grade (P10): 1.0 (forbidden: [])
+Score alert: {'alert': False, 'reason': 'streak 0/3 below 0.7', 'streak': 0, 'rule': 'score_streak'}
+Error-rate alert: {'alert': False, 'reason': 'error rate 0.00 at or below threshold 0.25 in run run-2026-11-24-001', 'error_rate': 0.0, 'rule': 'error_rate'}
+Cost by department: {"billing": {"completion_tokens": 85, "energy_wh": 0.012663, "prompt_tokens": 126, "spans": 3, "total_tokens": 211, "wall_seconds": 1.757}, "operations": {"completion_tokens": 75, "energy_wh": 0.011146, "prompt_tokens": 116, "spans": 3, "total_tokens": 191, "wall_seconds": 1.546}, "support": {"completion_tokens": 76, "energy_wh": 0.007612, "prompt_tokens": 103, "spans": 3, "total_tokens": 179, "wall_seconds": 1.573}}
+Billing meters: {"acme": {"billing_note": "counters only, no payment attached", "completion_tokens": 161, "customer": "acme", "energy_wh": 0.020275, "prompt_tokens": 229, "spans": 6, "total_tokens": 390, "wall_seconds": 3.33}, "globex": {"billing_note": "counters only, no payment attached", "completion_tokens": 75, "customer": "globex", "energy_wh": 0.011146, "prompt_tokens": 116, "spans": 3, "total_tokens": 191, "wall_seconds": 1.546}}
+Manual baseline: 17.75 s for 3 tickets
+Agent wall time and time saved: see dashboard.html
+Alerts fired: 0

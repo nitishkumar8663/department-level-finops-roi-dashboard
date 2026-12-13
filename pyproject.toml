@@ -1,0 +1,12 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "finops-roi-dashboard"
+version = "0.1.0"
+description = "Department-level FinOps and ROI dashboard: OTel-compatible span export, cost-attribution ledger in watts and wall time, time-saved dashboard, silent-failure alerter, billing meters with no payment attached"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+include = ["finops*"]
